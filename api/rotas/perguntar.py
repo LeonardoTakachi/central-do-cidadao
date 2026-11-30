@@ -4,9 +4,33 @@ from pydantic import BaseModel, Field
 
 import modulos  # noqa: F401
 from agente import AVISO_DADOS, responder
+from ferramentas import registrar_fonte
+from lista_encadeada import ListaEncadeada
 from privacidade import AVISO, limpar
+from rotas import servicos as rota_servicos
+from rotas import vagas as rota_vagas
 
 router = APIRouter(prefix="/perguntar", tags=["Agente de IA"])
+
+
+# As ferramentas do agente leem o estado ao vivo da API (vagas e cadastro em memória),
+# sempre dentro da trava de cada rota.
+def _vagas_da_api():
+    with rota_vagas._trava:
+        ocupadas = rota_vagas._estado["ocupadas"]
+        return list(ocupadas) if ocupadas is not None else None
+
+
+def _servicos_da_api() -> ListaEncadeada:
+    copia = ListaEncadeada()
+    with rota_servicos.TRAVA:
+        for s in rota_servicos.LISTA:
+            copia.inserir_no_fim(s)
+    return copia
+
+
+registrar_fonte("vagas", _vagas_da_api)
+registrar_fonte("servicos", _servicos_da_api)
 
 
 class Pergunta(BaseModel):

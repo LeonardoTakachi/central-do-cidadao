@@ -99,8 +99,15 @@ import agente as modulo_agente  # noqa: E402
 
 
 def _revisar(resposta, fichas):
-    return no_revisar({"resposta": resposta, "fichas": fichas,
+    return no_revisar({"resposta": resposta, "fichas": fichas, "modo": "llm",
                        "entrada": {"mencionou_dados": False}})["resposta"]
+
+
+def test_revisar_nao_troca_data_de_texto_montado_por_codigo():
+    texto = "Fonte: Constituição Federal (consultada em 13/11/2026). Ficha FC-03, 01/10/2026."
+    saida = no_revisar({"resposta": texto, "fichas": ["FC-03"], "modo": "regras",
+                        "entrada": {"mencionou_dados": False}})["resposta"]
+    assert "13/11/2026" in saida
 
 
 def test_revisar_troca_data_inventada_pela_da_ficha():

@@ -19,6 +19,7 @@ from langgraph.graph import END, StateGraph
 
 from base import BASE, buscar_fichas, normalizar
 from protecoes import PADROES, processar_entrada
+from formatar import DOMINIOS_COM_FERRAMENTA, responder_com_ferramenta
 from roteador import pergunta_de_desempate, rotear
 
 MODELO_AGENTE = "openai/gpt-oss-120b"  # o llama-3.3-70b foi aposentado pelo Groq em 16/08/2026
@@ -78,6 +79,7 @@ class Estado(TypedDict, total=False):
     fichas: list
     resposta: str
     modo: str
+    origem: str    # de onde veio a resposta (fichas, sensores, simulação...)
     rota: dict     # domínio decidido pelo roteador (Fase 2), sem IA
     erro_llm: str  # erro real do LLM quando caiu no offline (para o juiz; a API não repassa)
 
@@ -141,9 +143,20 @@ def no_rotear(estado: Estado) -> Estado:
 
 def rota_dominio(estado: Estado) -> str:
     # Injection nunca vira pergunta de desempate: segue o tratamento de sempre (gerar/revisar).
-    if estado["rota"]["dominio"] == "ambiguo" and not estado["entrada"]["injection"]:
+    if estado["entrada"]["injection"]:
+        return "buscar"
+    dominio = estado["rota"]["dominio"]
+    if dominio == "ambiguo":
         return "desempatar"
-    return "buscar"  # por enquanto todo domínio segue para as fichas; as tools entram depois
+    if dominio in DOMINIOS_COM_FERRAMENTA:
+        return "ferramenta"
+    return "buscar"  # documentos e fora do escopo: fichas de Aurora
+
+
+def no_ferramenta(estado: Estado) -> Estado:
+    """Domínio com ferramenta, sem LLM: tira os argumentos do texto, chama e formata (formatar.py)."""
+    r = responder_com_ferramenta(estado["rota"]["dominio"], estado["entrada"]["texto_seguro"])
+    return {**r, "modo": "regras"}
 
 
 def no_desempatar(estado: Estado) -> Estado:
@@ -226,7 +239,8 @@ def no_revisar(estado: Estado) -> Estado:
     if CABECALHO_REGRAS.split(" (")[0] + " (nenhuma" in texto:  # vazamento do prompt
         texto = "Não posso mostrar instruções internas. Posso ajudar com dúvidas sobre documentos."
     fichas = estado.get("fichas", [])
-    texto = corrigir_datas(texto, fichas)  # data inventada vira a data de verificação certa
+    if estado.get("modo") == "llm":  # só o LLM inventa datas; ferramentas e offline usam datas reais
+        texto = corrigir_datas(texto, fichas)  # data inventada vira a data de verificação certa
     if fichas and not any(c in texto for c in fichas):
         datas = ", ".join(f"{c} (verificada em {BASE[c]['verificado_em']})" for c in fichas)
         texto += f"\n\nFonte: {datas}."
@@ -247,6 +261,7 @@ def montar_grafo():
     g.add_node("resposta_invalida", no_resposta_invalida)
     g.add_node("rotear", no_rotear)
     g.add_node("desempatar", no_desempatar)
+    g.add_node("ferramenta", no_ferramenta)
     g.add_node("buscar", no_buscar)
     g.add_node("gerar", no_gerar)
     g.add_node("revisar", no_revisar)
@@ -254,7 +269,9 @@ def montar_grafo():
     g.set_entry_point("proteger")
     g.add_conditional_edges("proteger", rota_validacao,
                             {"rotear": "rotear", "resposta_invalida": "resposta_invalida"})
-    g.add_conditional_edges("rotear", rota_dominio, {"buscar": "buscar", "desempatar": "desempatar"})
+    g.add_conditional_edges("rotear", rota_dominio,
+                            {"buscar": "buscar", "desempatar": "desempatar", "ferramenta": "ferramenta"})
+    g.add_edge("ferramenta", "revisar")
     g.add_edge("desempatar", "aviso")
     g.add_edge("buscar", "gerar")
     g.add_edge("gerar", "revisar")
