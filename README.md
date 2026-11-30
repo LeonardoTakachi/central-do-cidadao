@@ -15,6 +15,7 @@ Totem de atendimento ao cidadão com assistente de IA, e um painel para a prefei
 
 | Pasta | Disciplina | O que faz | Origem |
 |---|---|---|---|
+| [`api/`](api/) | — (integração) | API FastAPI que liga o totem e o painel a todos os módulos | Fase 1 |
 | [`agente/`](agente/) | Prompt and Artificial Intelligence | Agente LangGraph sobre documentos pessoais, com proteções, juiz LLM e golden dataset | Reconstruído do notebook do Kaggle |
 | [`busca/`](busca/) | Pensamento Computacional e Automação com Python | Assistente de terminal sobre direitos do consumidor (JSON, 3 classes, busca por pontuação) | Entrega original |
 | [`cadastro/`](cadastro/) | Data Structures and Algorithms | CRUD de serviços sobre lista encadeada própria, Merge Sort e análise Big-O | Entrega original |
@@ -38,6 +39,7 @@ Cada pasta tem o seu README com "como rodar". Os pontos de entrada:
 
 | Pasta | Comando |
 |---|---|
+| api | `uvicorn main:app --reload` e abra http://127.0.0.1:8000/docs |
 | agente | `python agente.py` (com `GROQ_API_KEY` usa a IA; sem ela, modo offline) |
 | busca | `python main.py` |
 | cadastro | `python main.py` |
@@ -51,9 +53,9 @@ Cada pasta tem o seu README com "como rodar". Os pontos de entrada:
 
 | Fase | Situação |
 |---|---|
-| 0. Juntar o código | Concluída: 8 pastas, 125 testes passando |
-| 1. API única (FastAPI) | Próxima |
-| 2. Agente com ferramentas | — |
+| 0. Juntar o código | Concluída: 8 pastas |
+| 1. API única (FastAPI) | Concluída: 17 rotas, 151 testes passando no total |
+| 2. Agente com ferramentas | Próxima |
 | 3. Totem e painel (Streamlit) | — |
 | 4. IoT ao vivo | — |
 | 5. Testes com usuários, dados e vídeo | — |

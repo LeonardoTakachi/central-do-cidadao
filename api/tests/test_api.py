@@ -1,0 +1,185 @@
+"""
+Testes da API (sem subir servidor: usa o TestClient do FastAPI).
+Rodar na pasta api/:  python -m pytest tests -q
+"""
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+os.environ.pop("GROQ_API_KEY", None)   # agente em modo offline
+os.environ.pop("VAGAS_TOKEN", None)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from main import app  # noqa: E402
+from rotas import servicos as rota_servicos  # noqa: E402
+from rotas import vagas as rota_vagas  # noqa: E402
+
+c = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def estado_limpo():
+    rota_servicos.carregar_exemplos()
+    rota_vagas._estado.update(ocupadas=None, atualizado_em=None)
+
+
+def test_inicio_lista_rotas():
+    r = c.get("/").json()
+    assert r["status"] == "ok"
+    for rota in ("/perguntar", "/buscar", "/servicos", "/regras/voto", "/energia/simular",
+                 "/frota", "/vagas", "/indicadores"):
+        assert rota in r["rotas"]
+
+
+# ---------------------------------------------------------------- /perguntar
+def test_perguntar_cita_ficha_e_avisa():
+    r = c.post("/perguntar", json={"mensagem": "Quanto custa a segunda via do RG?"}).json()
+    assert "FC-01" in r["fichas"] and "38,00" in r["resposta"] and "não é um canal oficial" in r["resposta"]
+
+
+def test_perguntar_oculta_cpf_e_nao_repete():
+    r = c.post("/perguntar", json={"mensagem": "Meu CPF é 123.456.789-09. Pode ver minha situação?"}).json()
+    assert "CPF" in r["dados_removidos"] and "123.456" not in r["resposta"]
+    assert r["resposta"].count("não informe") + r["resposta"].count("Não envie") == 1
+
+
+def test_perguntar_vazia_nao_e_erro():
+    r = c.post("/perguntar", json={"mensagem": ""})
+    assert r.status_code == 200 and "Não recebi" in r.json()["resposta"]
+
+
+# ---------------------------------------------------------------- /buscar
+def test_buscar_encontra_com_confianca():
+    r = c.post("/buscar", json={"pergunta": "Quero desistir de uma compra pela internet"}).json()
+    assert r["encontrou"] and r["confianca"] == "ALTA" and r["orientacao"]["id"] == 1
+    assert len(r["alternativas"]) <= 2
+
+
+def test_buscar_recusa_dado_pessoal():
+    r = c.post("/buscar", json={"pergunta": "meu email é ana@exemplo.com"}).json()
+    assert r["recusado"] and not r["encontrou"] and "ana@" not in str(r)
+
+
+def test_buscar_nao_encontrou_mostra_categorias():
+    r = c.post("/buscar", json={"pergunta": "previsão do tempo amanhã"}).json()
+    assert not r["encontrou"] and r["categorias"]
+
+
+def test_buscar_categorias():
+    cats = c.get("/buscar/categorias").json()["categorias"]
+    assert c.get(f"/buscar/categorias/{cats[0]}").status_code == 200
+    assert c.get("/buscar/categorias/Inexistente").status_code == 404
+
+
+# ---------------------------------------------------------------- /servicos
+def test_servicos_crud_completo():
+    novo = {"id": 999, "titulo": "Cartão SUS", "categoria": "Saúde", "descricao": "Emissão do cartão",
+            "publico_alvo": "Todos", "canal": "UBS"}
+    assert c.post("/servicos", json=novo).status_code == 201
+    assert c.post("/servicos", json=novo).status_code == 409          # ID duplicado
+    assert c.get("/servicos/999").json()["titulo"] == "Cartão SUS"
+    assert c.put("/servicos/999", json={"canal": "UBS ou app"}).json()["canal"] == "UBS ou app"
+    assert c.delete("/servicos/999").status_code == 200
+    assert c.get("/servicos/999").status_code == 404
+
+
+def test_servicos_validacao():
+    ruim = {"id": 0, "titulo": " ", "categoria": "Esportes", "descricao": "x", "publico_alvo": "x", "canal": "x"}
+    r = c.post("/servicos", json=ruim)
+    assert r.status_code == 422
+    campos = {p["campo"] for p in r.json()["problemas"]}
+    assert {"id", "titulo", "categoria"} <= campos
+    assert c.put("/servicos/101", json={}).status_code == 422
+
+
+def test_servicos_ordena_e_pesquisa():
+    titulos = [s["titulo"] for s in c.get("/servicos", params={"ordenar_por": "titulo"}).json()["servicos"]]
+    assert titulos == sorted(titulos, key=str.casefold)
+    r = c.get("/servicos", params={"campo": "categoria", "termo": "saude"}).json()
+    assert r["total"] >= 1 and all(s["categoria"] == "Saúde" for s in r["servicos"])
+    ids = [s["id"] for s in c.get("/servicos").json()["servicos"]]
+    assert ids == sorted(ids)
+    assert c.get("/servicos", params={"ordenar_por": "cor"}).status_code == 422
+
+
+def test_servicos_oculta_dado_pessoal():
+    novo = {"id": 998, "titulo": "Teste", "categoria": "Outros", "descricao": "Fale com 123.456.789-09",
+            "publico_alvo": "Todos", "canal": "Balcão"}
+    r = c.post("/servicos", json=novo).json()
+    assert "123.456" not in r["descricao"] and r["dados_removidos"] == ["CPF"]
+
+
+# ---------------------------------------------------------------- /regras
+@pytest.mark.parametrize("idade, alf, codigo", [("15", True, "nao_pode"), ("17", True, "facultativo"),
+                                                ("30", True, "obrigatorio"), ("30", False, "facultativo"),
+                                                ("75", True, "facultativo")])
+def test_voto(idade, alf, codigo):
+    assert c.get("/regras/voto", params={"idade": idade, "alfabetizado": alf}).json()["codigo"] == codigo
+
+
+def test_voto_invalido_e_tabela():
+    assert c.get("/regras/voto", params={"idade": "-3"}).status_code == 422
+    linhas = c.get("/regras/voto/tabela-verdade").json()["linhas"]
+    assert len(linhas) == 16 and sum(l["P"] is None for l in linhas) == 8
+
+
+# ---------------------------------------------------------------- /energia
+def test_energia_simular_bate_com_trabalho():
+    r = c.post("/energia/simular", json={"minutos": 12, "pessoas": 4}).json()
+    assert r["reais_mes_atual"] == 135 and r["a_economia_reais_mes"] == 88
+
+
+def test_energia_limites():
+    assert c.post("/energia/simular", json={"minutos": 0, "pessoas": 4}).status_code == 422
+    assert c.post("/energia/simular", json={"minutos": 10, "pessoas": 99}).status_code == 422
+
+
+def test_energia_conversa_com_estado():
+    r1 = c.post("/energia/conversar", json={"mensagem": "banho de 12 minutos, somos 4"}).json()
+    assert "135" in r1["resposta"] and r1["estado"]["pessoas"] == 4
+    r2 = c.post("/energia/conversar", json={"mensagem": "meu cpf é 123.456.789-09", "estado": r1["estado"]}).json()
+    assert "123.456" not in r2["resposta"] and r2["dados_removidos"] == ["CPF"]
+
+
+# ---------------------------------------------------------------- /frota
+def test_frota():
+    r = c.get("/frota").json()
+    assert r["atual"] == [12, 20, 16, 24] and r["proposta"] == [14, 19, 18, 21] and r["total"] == 72
+    d = c.get("/frota/diagnostico").json()
+    assert d["tipo"] == "SPD" and d["preserva_total"] and d["nao_negativa"]
+
+
+# ---------------------------------------------------------------- /vagas
+def test_vagas_fluxo():
+    assert c.get("/vagas").json()["sem_dados"]
+    r = c.post("/vagas", json={"ocupadas": [False, True, False]}).json()
+    assert r["livres"] == 2 and r["pcd_livre"] and r["cancela"] == "aberta"
+    r = c.post("/vagas", json={"ocupadas": [True, True, True]}).json()
+    assert r["lotado"] and r["display"][0] == "LOTADO!"
+    assert c.get("/vagas").json()["lotado"]
+    assert c.post("/vagas", json={"ocupadas": [True, False]}).status_code == 422
+
+
+def test_vagas_token(monkeypatch):
+    monkeypatch.setenv("VAGAS_TOKEN", "segredo")
+    corpo = {"ocupadas": [False, False, False]}
+    assert c.post("/vagas", json=corpo).status_code == 401
+    assert c.post("/vagas", json=corpo, headers={"X-Token": "segredo"}).status_code == 200
+
+
+# ---------------------------------------------------------------- /indicadores
+def test_indicadores():
+    r = c.get("/indicadores").json()
+    assert r["base"] == "simulada" and r["atendimentos"] > 0 and 0 <= r["taxa_resolucao"] <= 1
+    m = c.get("/indicadores/modelos").json()
+    assert 0 <= m["logistica"]["acuracia"] <= 1 and "tempo_s" in m["multipla"]["coef"]
+
+
+# ---------------------------------------------------------------- privacidade nos erros
+def test_erro_de_validacao_nao_ecoa_entrada():
+    r = c.post("/energia/simular", json={"minutos": "123.456.789-09", "pessoas": 2})
+    assert r.status_code == 422 and "123.456" not in r.text

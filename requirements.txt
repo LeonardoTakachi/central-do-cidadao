@@ -1,4 +1,4 @@
-# Dependências de todo o monorepo (Fase 0). Cada pasta também roda sozinha.
+# Dependências de todo o monorepo. Cada pasta também roda sozinha.
 # busca/, cadastro/, regras/ e iot/logica.py usam só a biblioteca padrão.
 numpy>=1.26          # frota, indicadores
 pandas>=2.0          # energia, indicadores
@@ -8,5 +8,8 @@ statsmodels>=0.14    # indicadores
 scikit-learn>=1.4    # indicadores
 langgraph>=1.0       # agente
 langchain-groq>=1.0  # agente (opcional: sem GROQ_API_KEY roda offline)
+fastapi>=0.115        # api
+uvicorn>=0.30        # api (servidor)
+httpx>=0.27          # api (testes com TestClient)
 jupyter              # energia/03_calculos.ipynb
 pytest>=8.0

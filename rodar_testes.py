@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
-PASTAS = {"agente": "tests", "busca": "tests", "cadastro": "tests", "energia": "testes",
+PASTAS = {"api": "tests", "agente": "tests", "busca": "tests", "cadastro": "tests", "energia": "testes",
           "frota": "tests", "indicadores": "tests", "iot": "tests", "regras": "tests"}
 
 
