@@ -19,16 +19,18 @@ Pico (Wokwi) ─ ponte ────┘           ├─ energia/     (banho)
 
 ## Pendências imediatas (fazer primeiro)
 
-- [ ] Se `api/` não estiver no GitHub, commitar a Fase 1 e dar push.
+- [x] Se `api/` não estiver no GitHub, commitar a Fase 1 e dar push.
 - [ ] Testar o `POST /perguntar` **com** `GROQ_API_KEY` definida: perguntas 1, 3, 10, 22 e 25 do `agente/golden.csv`. Conferir que vem `"modo": "llm"`, que cita a ficha e que não repete o CPF.
 - [ ] Rodar `python agente/juiz.py` uma vez com a chave e guardar `agente/resultados/julgamento.csv`. Referência do notebook: 23/26 (88%) na versão v3. Se ficar abaixo, investigar antes de seguir.
 - [ ] Abrir o `iot/diagram.json` no Wokwi (projeto "Raspberry Pi Pico (MicroPython)", com `main.py` e `logica.py`) e conferir ligações e funcionamento. O arquivo foi gerado por script e nunca foi aberto. Corrigir o que for preciso.
-- [ ] Perguntar ao Leonardo as decisões em aberto, que mudam as fases seguintes:
-  1. O Giovane vai participar? (divisão de tarefas por fase)
-  2. Objetivo final: portfólio, Challenge/Next da FIAP ou aprendizado? (quanto investir em visual e deploy)
-  3. Groq na nuvem ou Ollama local?
-  4. Manter as fichas fictícias de Aurora ou trocar por regras reais de uma cidade?
-  5. Totem físico (tela + Pico de verdade) ou só simulado?
+- [x] Perguntar ao Leonardo as decisões em aberto, que mudam as fases seguintes:
+  1. O Giovane vai participar? (divisão de tarefas por fase) → **Não. Leonardo faz tudo; sem divisão por pessoa.**
+  2. Objetivo final: portfólio, Challenge/Next da FIAP ou aprendizado? (quanto investir em visual e deploy) → **Portfólio. Caprichar no visual e no README; o deploy (Fase 5) deixa de ser opcional.**
+  3. Groq na nuvem ou Ollama local? → **Groq na nuvem** (como hoje).
+  4. Manter as fichas fictícias de Aurora ou trocar por regras reais de uma cidade? → **Manter Aurora.**
+  5. Totem físico (tela + Pico de verdade) ou só simulado? → **Só simulado** (Wokwi e `simular_vagas.py`; a tarefa da Pico W real fica fora).
+
+  _Decisões respondidas em 30/11/2026._
 
 ---
 
