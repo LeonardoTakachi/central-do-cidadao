@@ -237,3 +237,8 @@ def test_perguntar_servicos_le_o_cadastro_da_api():
     c.post("/servicos", json=novo)
     r = c.post("/perguntar", json={"mensagem": "Tem serviço de castração?"}).json()
     assert "Castração de pets" in r["resposta"]
+
+
+def test_perguntar_repassa_origem():
+    assert c.post("/perguntar", json={"mensagem": "Quanto custa a segunda via do RG?"}).json()["origem"] == "fichas Aurora (fictício)"
+    assert c.post("/perguntar", json={"mensagem": "tem vaga PCD?"}).json()["origem"] == "sensores"

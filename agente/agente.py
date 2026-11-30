@@ -299,10 +299,22 @@ def montar_grafo():
 GRAFO = montar_grafo()
 
 
+ORIGEM_FICHAS = "fichas Aurora (fictício)"
+ORIGEM_REGRAS = "regras do assistente"
+
+
+def origem_da_resposta(final: dict) -> str:
+    """De onde veio a resposta. Fontes diferentes aparecem nomeadas, nunca misturadas."""
+    da_ferramenta, fichas = final.get("origem", ""), final.get("fichas", [])
+    if da_ferramenta:
+        return da_ferramenta + (" + " + ORIGEM_FICHAS if fichas else "")
+    return ORIGEM_FICHAS if fichas else ORIGEM_REGRAS
+
+
 def responder(mensagem: str) -> dict:
     """Entrada única usada pela API (Fase 1). Não guarda nada."""
     final = GRAFO.invoke({"mensagem": mensagem})
-    return {"resposta": final["resposta"], "fichas": final.get("fichas", []),
+    return {"origem": origem_da_resposta(final),"resposta": final["resposta"], "fichas": final.get("fichas", []),
             "modo": final.get("modo", ""), "erro_llm": final.get("erro_llm", ""),
             "dominio": final.get("rota", {}).get("dominio", ""),
             "opcoes": final.get("rota", {}).get("opcoes", []),

@@ -41,6 +41,8 @@ class RespostaAgente(BaseModel):
     resposta: str
     fichas: list[str]
     modo: str = Field(description="llm (Groq), offline (sem chave) ou regras (sem IA)")
+    origem: str = Field(description="De onde veio a resposta: fichas Aurora (fictício), "
+                                    "gov.br/Procon (real), sensores, simulação, regras do assistente...")
     dados_removidos: list[str]
 
 
