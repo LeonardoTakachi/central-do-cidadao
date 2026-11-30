@@ -63,6 +63,31 @@ def extrair_energia(texto: str):
 
 
 # ---------------------------------------------------------------- domínios
+# Regra geral, da mesma lógica do regras/voto.py (Constituição, art. 14). Um teste confere
+# esta frase contra o módulo nas idades-limite, para nunca divergir dele.
+REGRA_GERAL_VOTO = ("Pela Constituição, o voto é obrigatório dos 18 aos 70 anos para quem é alfabetizado, "
+                    "e facultativo aos 16 e 17 anos, para maiores de 70 anos e para analfabetos.")
+
+
+def linhas_fc03_sem_idade() -> list:
+    """Campos da FC-03 que a Constituição não cobre (custo, prazo, agendamento, documentos).
+    Fica fora toda linha com "anos": a idade vem só da ferramenta, nunca dois critérios."""
+    linhas, documentos, em_documentos = [], [], False
+    for linha in BASE["FC-03"]["texto"].splitlines():
+        limpa = linha.replace("**", "").strip()
+        if linha.startswith("**"):
+            em_documentos = limpa.startswith("Documentos")
+            if em_documentos or "anos" in limpa or not any(
+                    limpa.startswith(c) for c in ("Custo", "Prazo", "Agendamento")):
+                continue
+            linhas.append(limpa)
+        elif em_documentos and re.match(r"\d+\.", limpa) and "anos" not in limpa:
+            documentos.append(re.sub(r"^\d+\.\s*", "", limpa).rstrip("."))
+    if documentos:
+        linhas.append("Documentos: " + "; ".join(documentos) + ".")
+    return linhas
+
+
 def _voto(texto: str):
     idade = extrair_idade(texto)
     if idade is None:
@@ -72,13 +97,13 @@ def _voto(texto: str):
         return r["erro"] + " Escreva só a idade em anos (ex.: 17).", [], r["origem"]
     abertura = {"obrigatorio": "Sim.", "facultativo": "Não.", "nao_pode": "Não."}[r["codigo"]]
     partes = [f"{abertura} Com {idade} anos: {r['titulo'].lower()}. {r['texto']}",
-              f"Fonte: {r['fonte']}."]
+              REGRA_GERAL_VOTO, f"Fonte: {r['fonte']}."]
     fichas = []
-    if "FC-03" in buscar_fichas(texto):  # a ficha de título de eleitor também fala de quem vota
-        linha = next((l for l in BASE["FC-03"]["texto"].splitlines() if "obrigat" in l), "")
-        if linha:
-            partes.append("Na ficha da Central (Aurora, fictícia): " + linha.replace("**", "").strip()
-                          + f" (FC-03, verificada em {BASE['FC-03']['verificado_em']})")
+    if "FC-03" in buscar_fichas(texto):  # sobre o título: só o que a Constituição não cobre
+        extras = linhas_fc03_sem_idade()
+        if extras:
+            partes.append("Sobre o título de eleitor, na ficha da Central (Aurora, fictícia, "
+                          f"FC-03, verificada em {BASE['FC-03']['verificado_em']}):\n- " + "\n- ".join(extras))
             fichas = ["FC-03"]
     return "\n\n".join(partes), fichas, r["origem"]
 
