@@ -1,0 +1,105 @@
+### CT11_menu_invalido - Opções de menu inválidas
+### Entradas: ['abc', '15', '-1', '', '2.5', '0']
+
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: abc
+  [ERRO] Opção inválida: 'abc'. Digite um número de 0 a 8.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 15
+  [ERRO] Opção 15 não existe. Digite um número de 0 a 8.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: -1
+  [ERRO] Opção -1 não existe. Digite um número de 0 a 8.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 
+  [ERRO] Opção inválida: ''. Digite um número de 0 a 8.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 2.5
+  [ERRO] Opção inválida: '2.5'. Digite um número de 0 a 8.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 0
+  Recursos liberados. Até logo!

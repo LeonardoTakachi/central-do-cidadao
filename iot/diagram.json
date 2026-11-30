@@ -1,0 +1,431 @@
+{
+  "version": 1,
+  "author": "Leonardo Takachi e Giovane Salazar",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-pi-pico",
+      "id": "pico",
+      "top": 0,
+      "left": 0,
+      "attrs": {
+        "env": "micropython-20231005-v1.21.0"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "us1",
+      "top": -200,
+      "left": -70,
+      "attrs": {
+        "distance": "120"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "us2",
+      "top": -200,
+      "left": 110,
+      "attrs": {
+        "distance": "30"
+      }
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "us3",
+      "top": -200,
+      "left": 290,
+      "attrs": {
+        "distance": "120"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led1g",
+      "top": 190,
+      "left": 200,
+      "attrs": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1g",
+      "top": 220,
+      "left": 150,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led1r",
+      "top": 190,
+      "left": 240,
+      "attrs": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1r",
+      "top": 220,
+      "left": 190,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led2g",
+      "top": 260,
+      "left": 200,
+      "attrs": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2g",
+      "top": 290,
+      "left": 150,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led2r",
+      "top": 260,
+      "left": 240,
+      "attrs": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2r",
+      "top": 290,
+      "left": 190,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led3g",
+      "top": 330,
+      "left": 200,
+      "attrs": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r3g",
+      "top": 360,
+      "left": 150,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led3r",
+      "top": 330,
+      "left": 240,
+      "attrs": {
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r3r",
+      "top": 360,
+      "left": 190,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd",
+      "top": -60,
+      "left": 260,
+      "attrs": {
+        "pins": "i2c"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo",
+      "top": 380,
+      "left": 200,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz",
+      "top": 380,
+      "left": -120,
+      "attrs": {
+        "volume": "0.2"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "pico:GP0",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "pico:GP1",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "us1:VCC",
+      "pico:VBUS",
+      "red",
+      []
+    ],
+    [
+      "us1:GND",
+      "pico:GND.8",
+      "black",
+      []
+    ],
+    [
+      "us1:TRIG",
+      "pico:GP2",
+      "green",
+      []
+    ],
+    [
+      "us1:ECHO",
+      "pico:GP3",
+      "blue",
+      []
+    ],
+    [
+      "us2:VCC",
+      "pico:VBUS",
+      "red",
+      []
+    ],
+    [
+      "us2:GND",
+      "pico:GND.8",
+      "black",
+      []
+    ],
+    [
+      "us2:TRIG",
+      "pico:GP6",
+      "green",
+      []
+    ],
+    [
+      "us2:ECHO",
+      "pico:GP7",
+      "blue",
+      []
+    ],
+    [
+      "us3:VCC",
+      "pico:VBUS",
+      "red",
+      []
+    ],
+    [
+      "us3:GND",
+      "pico:GND.8",
+      "black",
+      []
+    ],
+    [
+      "us3:TRIG",
+      "pico:GP8",
+      "green",
+      []
+    ],
+    [
+      "us3:ECHO",
+      "pico:GP9",
+      "blue",
+      []
+    ],
+    [
+      "pico:GP10",
+      "r1g:1",
+      "green",
+      []
+    ],
+    [
+      "r1g:2",
+      "led1g:A",
+      "green",
+      []
+    ],
+    [
+      "led1g:C",
+      "pico:GND.6",
+      "black",
+      []
+    ],
+    [
+      "pico:GP11",
+      "r1r:1",
+      "red",
+      []
+    ],
+    [
+      "r1r:2",
+      "led1r:A",
+      "red",
+      []
+    ],
+    [
+      "led1r:C",
+      "pico:GND.6",
+      "black",
+      []
+    ],
+    [
+      "pico:GP12",
+      "r2g:1",
+      "green",
+      []
+    ],
+    [
+      "r2g:2",
+      "led2g:A",
+      "green",
+      []
+    ],
+    [
+      "led2g:C",
+      "pico:GND.6",
+      "black",
+      []
+    ],
+    [
+      "pico:GP13",
+      "r2r:1",
+      "red",
+      []
+    ],
+    [
+      "r2r:2",
+      "led2r:A",
+      "red",
+      []
+    ],
+    [
+      "led2r:C",
+      "pico:GND.6",
+      "black",
+      []
+    ],
+    [
+      "pico:GP14",
+      "r3g:1",
+      "green",
+      []
+    ],
+    [
+      "r3g:2",
+      "led3g:A",
+      "green",
+      []
+    ],
+    [
+      "led3g:C",
+      "pico:GND.6",
+      "black",
+      []
+    ],
+    [
+      "pico:GP15",
+      "r3r:1",
+      "red",
+      []
+    ],
+    [
+      "r3r:2",
+      "led3r:A",
+      "red",
+      []
+    ],
+    [
+      "led3r:C",
+      "pico:GND.6",
+      "black",
+      []
+    ],
+    [
+      "lcd:SDA",
+      "pico:GP4",
+      "purple",
+      []
+    ],
+    [
+      "lcd:SCL",
+      "pico:GP5",
+      "orange",
+      []
+    ],
+    [
+      "lcd:VCC",
+      "pico:VBUS",
+      "red",
+      []
+    ],
+    [
+      "lcd:GND",
+      "pico:GND.2",
+      "black",
+      []
+    ],
+    [
+      "servo:PWM",
+      "pico:GP16",
+      "orange",
+      []
+    ],
+    [
+      "servo:V+",
+      "pico:VBUS",
+      "red",
+      []
+    ],
+    [
+      "servo:GND",
+      "pico:GND.5",
+      "black",
+      []
+    ],
+    [
+      "bz:1",
+      "pico:GND.4",
+      "black",
+      []
+    ],
+    [
+      "bz:2",
+      "pico:GP17",
+      "red",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

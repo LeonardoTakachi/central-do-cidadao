@@ -1,0 +1,124 @@
+### CT04_id_duplicado - Cadastro com ID duplicado
+### Entradas: ['8', '1', '105', '200', 'Feira de empregos', '5', 'Feira mensal com vagas locais.', 'Desempregados', 'Praça central', '', '8', '3', '0']
+
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 8
+
+== CARREGAR DADOS DE EXEMPLO ==
+  [OK] 8 serviço(s) carregado(s).
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 1
+
+== CADASTRAR SERVIÇO ==
+  ID (inteiro positivo): 105
+  [ERRO] Já existe um serviço com o ID 105. Informe outro ID.
+  ID (inteiro positivo): 200
+  Título: Feira de empregos
+  Categorias:
+    1 - Documentos
+    2 - Assistência Social
+    3 - Educação
+    4 - Saúde
+    5 - Atendimento Comunitário
+    6 - Outros
+  Categoria [1-6]: 5
+  Descrição: Feira mensal com vagas locais.
+  Público-alvo: Desempregados
+  Canal ou local de atendimento: Praça central
+  Horário (opcional, Enter para pular): 
+  [OK] Serviço 200 cadastrado com sucesso.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 9
+Escolha uma opção: 8
+
+== CARREGAR DADOS DE EXEMPLO ==
+  [OK] 0 serviço(s) carregado(s). 8 ignorado(s) por ID já existente.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 9
+Escolha uma opção: 3
+
+== LISTA DE SERVIÇOS ==
+    ID | Título                                 | Categoria
+  ----------------------------------------------------------------
+   105 | Emissão de RG                          | Documentos
+   101 | Cadastro Único (CadÚnico)              | Assistência Social
+   110 | Matrícula na rede pública              | Educação
+   103 | Vacinação de rotina                    | Saúde
+   108 | Mutirão de limpeza do bairro           | Atendimento Comunitário
+   102 | Carteira de Trabalho Digital           | Documentos
+   107 | Benefício de Prestação Continuada      | Assistência Social
+   104 | Atendimento odontológico               | Saúde
+   200 | Feira de empregos                      | Atendimento Comunitário
+  ----------------------------------------------------------------
+  Total: 9 registro(s)
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 9
+Escolha uma opção: 0
+  Recursos liberados. Até logo!

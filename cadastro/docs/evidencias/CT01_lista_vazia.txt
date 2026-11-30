@@ -1,0 +1,134 @@
+### CT01_lista_vazia - Operações sobre lista vazia
+### Entradas: ['3', '2', '5', '4', '6', '7', '0']
+
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 3
+
+== LISTA DE SERVIÇOS ==
+  [AVISO] Nenhum serviço cadastrado. A lista está vazia.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 2
+
+== CONSULTAR POR ID ==
+  [AVISO] Nenhum serviço cadastrado. A lista está vazia.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 5
+
+== EXCLUIR SERVIÇO ==
+  [AVISO] Nenhum serviço cadastrado. A lista está vazia.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 4
+
+== ATUALIZAR SERVIÇO ==
+  [AVISO] Nenhum serviço cadastrado. A lista está vazia.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 6
+
+== PESQUISAR SERVIÇOS ==
+  [AVISO] Nenhum serviço cadastrado. A lista está vazia.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 7
+
+== ORDENAR SERVIÇOS ==
+  [AVISO] Nenhum serviço cadastrado. A lista está vazia.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 0
+  Recursos liberados. Até logo!

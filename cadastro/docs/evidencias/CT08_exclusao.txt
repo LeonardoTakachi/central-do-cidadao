@@ -1,0 +1,228 @@
+### CT08_exclusao - Exclusão (cabeça, meio, cauda, cancelada, inexistente)
+### Entradas: ['8', '3', '5', '105', 's', '5', '103', 'talvez', 's', '5', '104', 'S', '5', '110', 'n', '5', '999', '3', '0']
+
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 8
+
+== CARREGAR DADOS DE EXEMPLO ==
+  [OK] 8 serviço(s) carregado(s).
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 3
+
+== LISTA DE SERVIÇOS ==
+    ID | Título                                 | Categoria
+  ----------------------------------------------------------------
+   105 | Emissão de RG                          | Documentos
+   101 | Cadastro Único (CadÚnico)              | Assistência Social
+   110 | Matrícula na rede pública              | Educação
+   103 | Vacinação de rotina                    | Saúde
+   108 | Mutirão de limpeza do bairro           | Atendimento Comunitário
+   102 | Carteira de Trabalho Digital           | Documentos
+   107 | Benefício de Prestação Continuada      | Assistência Social
+   104 | Atendimento odontológico               | Saúde
+  ----------------------------------------------------------------
+  Total: 8 registro(s)
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 5
+
+== EXCLUIR SERVIÇO ==
+  ID do serviço a excluir: 105
+  ID ............: 105
+  Título ........: Emissão de RG
+  Categoria .....: Documentos
+  Descrição .....: Primeira via e segunda via da carteira de identidade.
+  Público-alvo ..: Todos os cidadãos
+  Canal/Local ...: Poupatempo - agendamento online
+  Horário .......: Seg a Sex, 8h às 17h
+  Confirma a exclusão? (S/N): s
+  [OK] Serviço 105 excluído. Restam 7 registro(s).
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 7
+Escolha uma opção: 5
+
+== EXCLUIR SERVIÇO ==
+  ID do serviço a excluir: 103
+  ID ............: 103
+  Título ........: Vacinação de rotina
+  Categoria .....: Saúde
+  Descrição .....: Aplicação das vacinas do calendário nacional.
+  Público-alvo ..: Todas as idades
+  Canal/Local ...: Unidade Básica de Saúde (UBS)
+  Horário .......: Seg a Sex, 7h às 19h
+  Confirma a exclusão? (S/N): talvez
+  [ERRO] Responda com S ou N.
+  Confirma a exclusão? (S/N): s
+  [OK] Serviço 103 excluído. Restam 6 registro(s).
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 6
+Escolha uma opção: 5
+
+== EXCLUIR SERVIÇO ==
+  ID do serviço a excluir: 104
+  ID ............: 104
+  Título ........: Atendimento odontológico
+  Categoria .....: Saúde
+  Descrição .....: Consultas e tratamentos dentários básicos.
+  Público-alvo ..: Todos os cidadãos
+  Canal/Local ...: UBS com equipe de saúde bucal
+  Confirma a exclusão? (S/N): S
+  [OK] Serviço 104 excluído. Restam 5 registro(s).
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 5
+Escolha uma opção: 5
+
+== EXCLUIR SERVIÇO ==
+  ID do serviço a excluir: 110
+  ID ............: 110
+  Título ........: Matrícula na rede pública
+  Categoria .....: Educação
+  Descrição .....: Matrícula de alunos no ensino fundamental e médio.
+  Público-alvo ..: Crianças e adolescentes de 6 a 17 anos
+  Canal/Local ...: Secretaria de Educação / site da prefeitura
+  Confirma a exclusão? (S/N): n
+  [AVISO] Exclusão cancelada.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 5
+Escolha uma opção: 5
+
+== EXCLUIR SERVIÇO ==
+  ID do serviço a excluir: 999
+  [AVISO] Serviço com ID 999 não encontrado.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 5
+Escolha uma opção: 3
+
+== LISTA DE SERVIÇOS ==
+    ID | Título                                 | Categoria
+  ----------------------------------------------------------------
+   101 | Cadastro Único (CadÚnico)              | Assistência Social
+   110 | Matrícula na rede pública              | Educação
+   108 | Mutirão de limpeza do bairro           | Atendimento Comunitário
+   102 | Carteira de Trabalho Digital           | Documentos
+   107 | Benefício de Prestação Continuada      | Assistência Social
+  ----------------------------------------------------------------
+  Total: 5 registro(s)
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 5
+Escolha uma opção: 0
+  Recursos liberados. Até logo!

@@ -1,0 +1,94 @@
+### CT03_cadastro_entradas_invalidas - Cadastro com entradas inválidas
+### Entradas: ['1', 'abc', '-5', '', '20', '', 'Bolsa Atleta', '9', 'x', '4', '', 'Auxílio para atletas da cidade.', '', 'Atletas federados', '', 'Secretaria de Esportes', '', '3', '0']
+
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 1
+
+== CADASTRAR SERVIÇO ==
+  ID (inteiro positivo): abc
+  [ERRO] 'abc' não é um número inteiro válido.
+  ID (inteiro positivo): -5
+  [ERRO] O valor deve ser maior ou igual a 1.
+  ID (inteiro positivo): 
+  [ERRO] Valor obrigatório. Digite um número.
+  ID (inteiro positivo): 20
+  Título: 
+  [ERRO] Campo obrigatório. Não pode ficar vazio.
+  Título: Bolsa Atleta
+  Categorias:
+    1 - Documentos
+    2 - Assistência Social
+    3 - Educação
+    4 - Saúde
+    5 - Atendimento Comunitário
+    6 - Outros
+  Categoria [1-6]: 9
+  [ERRO] O valor deve ser menor ou igual a 6.
+  Categoria [1-6]: x
+  [ERRO] 'x' não é um número inteiro válido.
+  Categoria [1-6]: 4
+  Descrição: 
+  [ERRO] Campo obrigatório. Não pode ficar vazio.
+  Descrição: Auxílio para atletas da cidade.
+  Público-alvo: 
+  [ERRO] Campo obrigatório. Não pode ficar vazio.
+  Público-alvo: Atletas federados
+  Canal ou local de atendimento: 
+  [ERRO] Campo obrigatório. Não pode ficar vazio.
+  Canal ou local de atendimento: Secretaria de Esportes
+  Horário (opcional, Enter para pular): 
+  [OK] Serviço 20 cadastrado com sucesso.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 1
+Escolha uma opção: 3
+
+== LISTA DE SERVIÇOS ==
+    ID | Título                                 | Categoria
+  ----------------------------------------------------------------
+    20 | Bolsa Atleta                           | Saúde
+  ----------------------------------------------------------------
+  Total: 1 registro(s)
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 1
+Escolha uma opção: 0
+  Recursos liberados. Até logo!

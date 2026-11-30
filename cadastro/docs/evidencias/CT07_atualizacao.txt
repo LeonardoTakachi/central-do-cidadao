@@ -1,0 +1,168 @@
+### CT07_atualizacao - Atualização de registro
+### Entradas: ['8', '4', '101', 'CadÚnico - Inscrição e Atualização', '', '', 'CRAS ou Prefeitura', '', '', '4', '999', '4', '102', '', '', '', '', '', '', '2', '101', '0']
+
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 8
+
+== CARREGAR DADOS DE EXEMPLO ==
+  [OK] 8 serviço(s) carregado(s).
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 4
+
+== ATUALIZAR SERVIÇO ==
+  ID do serviço a atualizar: 101
+  Dados atuais:
+  ID ............: 101
+  Título ........: Cadastro Único (CadÚnico)
+  Categoria .....: Assistência Social
+  Descrição .....: Inscrição para acesso a programas sociais do governo.
+  Público-alvo ..: Famílias de baixa renda
+  Canal/Local ...: CRAS do bairro
+  Horário .......: Seg a Sex, 8h às 16h
+  Digite o novo valor ou apenas Enter para manter o atual.
+  Título [Cadastro Único (CadÚnico)]: CadÚnico - Inscrição e Atualização
+  Descrição [Inscrição para acesso a programas sociais do governo.]: 
+  Público-alvo [Famílias de baixa renda]: 
+  Canal/Local [CRAS do bairro]: CRAS ou Prefeitura
+  Horário [Seg a Sex, 8h às 16h]: 
+  Categorias:
+    1 - Documentos
+    2 - Assistência Social
+    3 - Educação
+    4 - Saúde
+    5 - Atendimento Comunitário
+    6 - Outros
+  Categoria [1-6] (Enter para manter): 
+  [OK] Serviço 101 atualizado (2 campo(s) alterado(s)).
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 4
+
+== ATUALIZAR SERVIÇO ==
+  ID do serviço a atualizar: 999
+  [AVISO] Serviço com ID 999 não encontrado.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 4
+
+== ATUALIZAR SERVIÇO ==
+  ID do serviço a atualizar: 102
+  Dados atuais:
+  ID ............: 102
+  Título ........: Carteira de Trabalho Digital
+  Categoria .....: Documentos
+  Descrição .....: Orientação para ativar a CTPS digital no celular.
+  Público-alvo ..: Trabalhadores
+  Canal/Local ...: App Carteira de Trabalho Digital
+  Digite o novo valor ou apenas Enter para manter o atual.
+  Título [Carteira de Trabalho Digital]: 
+  Descrição [Orientação para ativar a CTPS digital no celular.]: 
+  Público-alvo [Trabalhadores]: 
+  Canal/Local [App Carteira de Trabalho Digital]: 
+  Horário []: 
+  Categorias:
+    1 - Documentos
+    2 - Assistência Social
+    3 - Educação
+    4 - Saúde
+    5 - Atendimento Comunitário
+    6 - Outros
+  Categoria [1-6] (Enter para manter): 
+  [AVISO] Nenhum campo alterado.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 2
+
+== CONSULTAR POR ID ==
+  ID: 101
+  ID ............: 101
+  Título ........: CadÚnico - Inscrição e Atualização
+  Categoria .....: Assistência Social
+  Descrição .....: Inscrição para acesso a programas sociais do governo.
+  Público-alvo ..: Famílias de baixa renda
+  Canal/Local ...: CRAS ou Prefeitura
+  Horário .......: Seg a Sex, 8h às 16h
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 0
+  Recursos liberados. Até logo!

@@ -1,0 +1,185 @@
+### CT09_pesquisa - Pesquisa por categoria, título e público-alvo
+### Entradas: ['8', '6', '2', 'saude', '6', '1', 'CARTEIRA', '6', '3', 'idosos', '6', '1', 'passaporte', '6', '5', '1', '', 'rg', '0']
+
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 8
+
+== CARREGAR DADOS DE EXEMPLO ==
+  [OK] 8 serviço(s) carregado(s).
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 6
+
+== PESQUISAR SERVIÇOS ==
+  Pesquisar por:
+    1 - Título
+    2 - Categoria
+    3 - Público-alvo
+  Opção [1-3]: 2
+  Termo para Categoria: saude
+    ID | Título                                 | Categoria
+  ----------------------------------------------------------------
+   103 | Vacinação de rotina                    | Saúde
+   104 | Atendimento odontológico               | Saúde
+  ----------------------------------------------------------------
+  Total: 2 registro(s)
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 6
+
+== PESQUISAR SERVIÇOS ==
+  Pesquisar por:
+    1 - Título
+    2 - Categoria
+    3 - Público-alvo
+  Opção [1-3]: 1
+  Termo para Título: CARTEIRA
+    ID | Título                                 | Categoria
+  ----------------------------------------------------------------
+   102 | Carteira de Trabalho Digital           | Documentos
+  ----------------------------------------------------------------
+  Total: 1 registro(s)
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 6
+
+== PESQUISAR SERVIÇOS ==
+  Pesquisar por:
+    1 - Título
+    2 - Categoria
+    3 - Público-alvo
+  Opção [1-3]: 3
+  Termo para Público-alvo: idosos
+    ID | Título                                 | Categoria
+  ----------------------------------------------------------------
+   107 | Benefício de Prestação Continuada      | Assistência Social
+  ----------------------------------------------------------------
+  Total: 1 registro(s)
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 6
+
+== PESQUISAR SERVIÇOS ==
+  Pesquisar por:
+    1 - Título
+    2 - Categoria
+    3 - Público-alvo
+  Opção [1-3]: 1
+  Termo para Título: passaporte
+  [AVISO] Nenhum serviço encontrado com Título contendo 'passaporte'.
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 6
+
+== PESQUISAR SERVIÇOS ==
+  Pesquisar por:
+    1 - Título
+    2 - Categoria
+    3 - Público-alvo
+  Opção [1-3]: 5
+  [ERRO] O valor deve ser menor ou igual a 3.
+  Opção [1-3]: 1
+  Termo para Título: 
+  [ERRO] Campo obrigatório. Não pode ficar vazio.
+  Termo para Título: rg
+    ID | Título                                 | Categoria
+  ----------------------------------------------------------------
+   105 | Emissão de RG                          | Documentos
+  ----------------------------------------------------------------
+  Total: 1 registro(s)
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 0
+  Recursos liberados. Até logo!

@@ -1,0 +1,22 @@
+test_atualiza_campos_sem_trocar_id (tests.test_lista.TestAtualizacao.test_atualiza_campos_sem_trocar_id) ... ok
+test_busca_existente_e_inexistente (tests.test_lista.TestInsercaoEBusca.test_busca_existente_e_inexistente) ... ok
+test_insere_no_fim_e_mantem_ordem (tests.test_lista.TestInsercaoEBusca.test_insere_no_fim_e_mantem_ordem) ... ok
+test_rejeita_id_duplicado (tests.test_lista.TestInsercaoEBusca.test_rejeita_id_duplicado) ... ok
+test_estado_inicial (tests.test_lista.TestListaVazia.test_estado_inicial) ... ok
+test_operacoes_em_lista_vazia (tests.test_lista.TestListaVazia.test_operacoes_em_lista_vazia) ... ok
+test_cauda_correta_apos_ordenar (tests.test_lista.TestOrdenacao.test_cauda_correta_apos_ordenar) ... ok
+test_estavel_em_empates (tests.test_lista.TestOrdenacao.test_estavel_em_empates) ... ok
+test_ordena_por_id (tests.test_lista.TestOrdenacao.test_ordena_por_id) ... ok
+test_ordena_por_titulo_desc (tests.test_lista.TestOrdenacao.test_ordena_por_titulo_desc) ... ok
+test_um_elemento (tests.test_lista.TestOrdenacao.test_um_elemento) ... ok
+test_ignora_maiusculas_e_acentos (tests.test_lista.TestPesquisa.test_ignora_maiusculas_e_acentos) ... ok
+test_remove_cabeca (tests.test_lista.TestRemocao.test_remove_cabeca) ... ok
+test_remove_cauda_e_insere_depois (tests.test_lista.TestRemocao.test_remove_cauda_e_insere_depois) ... ok
+test_remove_inexistente (tests.test_lista.TestRemocao.test_remove_inexistente) ... ok
+test_remove_meio (tests.test_lista.TestRemocao.test_remove_meio) ... ok
+test_remove_todos (tests.test_lista.TestRemocao.test_remove_todos) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.001s
+
+OK

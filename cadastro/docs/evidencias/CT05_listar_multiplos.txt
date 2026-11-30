@@ -1,0 +1,69 @@
+### CT05_listar_multiplos - Carregar e listar múltiplos registros
+### Entradas: ['8', '3', '0']
+
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 0
+Escolha uma opção: 8
+
+== CARREGAR DADOS DE EXEMPLO ==
+  [OK] 8 serviço(s) carregado(s).
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 3
+
+== LISTA DE SERVIÇOS ==
+    ID | Título                                 | Categoria
+  ----------------------------------------------------------------
+   105 | Emissão de RG                          | Documentos
+   101 | Cadastro Único (CadÚnico)              | Assistência Social
+   110 | Matrícula na rede pública              | Educação
+   103 | Vacinação de rotina                    | Saúde
+   108 | Mutirão de limpeza do bairro           | Atendimento Comunitário
+   102 | Carteira de Trabalho Digital           | Documentos
+   107 | Benefício de Prestação Continuada      | Assistência Social
+   104 | Atendimento odontológico               | Saúde
+  ----------------------------------------------------------------
+  Total: 8 registro(s)
+
+================================================================
+              CITIZEN ASSIST AI - Serviços ao Cidadão
+================================================================
+  1 - Cadastrar serviço
+  2 - Consultar serviço por ID
+  3 - Listar todos os serviços
+  4 - Atualizar serviço
+  5 - Excluir serviço
+  6 - Pesquisar (título, categoria ou público-alvo)
+  7 - Ordenar (ID, título ou categoria)
+  8 - Carregar dados de exemplo
+  0 - Sair
+================================================================
+  Registros cadastrados: 8
+Escolha uma opção: 0
+  Recursos liberados. Até logo!
