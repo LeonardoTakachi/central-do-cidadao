@@ -19,7 +19,9 @@ PADROES = [
     ("RG", re.compile(r"\b\d{1,2}\.\d{3}\.\d{3}-?[\dxX]\b")),
     ("ENDERECO", re.compile(r"\b(rua|r\.|avenida|av\.|travessa|alameda|estrada|rodovia)\s+[\wÀ-ú .]+?,?\s*n?º?\s*\d+",
                             re.IGNORECASE)),
-    ("NUMERO", re.compile(r"\d[\d.\-\s]{5,}\d")),  # 7 ou mais dígitos com separadores
+    # 7 ou mais DÍGITOS, com no máximo um separador (ponto, hífen ou espaço) entre eles.
+    # Não atravessa quebra de linha: "R$ 38,00.\n3. Compareça" não é número longo.
+    ("NUMERO", re.compile(r"(?<!\d)\d(?:[.\- ]?\d){6,}(?!\d)")),
 ]
 
 MENCAO_DADOS = re.compile(
