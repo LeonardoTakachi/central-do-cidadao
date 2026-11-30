@@ -13,8 +13,11 @@ graph TD
   rotear --> |demais| buscar
   desempatar --> aviso
   proteger --> |inválida| resposta_invalida
+  rotear --> |consumidor, energia, vagas, voto, serviços, transporte| ferramenta
+  ferramenta --> revisar
   buscar --> gerar
-  gerar --> revisar
+  gerar --> auditar
+  auditar --> revisar
   resposta_invalida --> aviso
   revisar --> aviso
 ```
@@ -26,6 +29,8 @@ graph TD
 | `desempatar` | Dois domínios empataram: pergunta ao usuário qual dos dois | Não |
 | `buscar` | Busca por palavras-chave com peso IDF; fichas com ≥ 45% da pontuação da melhor, no máximo 2 | Não |
 | `gerar` | LLM `openai/gpt-oss-120b` no Groq (temperature 0) com o prompt v3; sem chave, modo offline extrativo | Sim |
+| `ferramenta` | Domínio com ferramenta: com LLM, só a ferramenta do domínio, no máximo 1 chamada, argumentos validados por código; sem LLM ou se falhar (plano B), argumentos por regex e resposta montada por código. Fonte no rodapé, por código | Opcional |
+| `auditar` | Só em resposta do LLM sobre fichas: completa fatos (R$, prazos, horários, condições) da linha da ficha usada e remove passos sem apoio na ficha. Genérico, sem nada do golden | Não |
 | `revisar` | Mascara dados na saída, bloqueia vazamento do prompt, acrescenta a citação se faltar | Não |
 | `aviso` | Acrescenta o aviso fixo de "não é canal oficial" | Não |
 

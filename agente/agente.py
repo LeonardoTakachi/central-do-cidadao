@@ -19,6 +19,7 @@ from langgraph.graph import END, StateGraph
 
 from base import BASE, buscar_fichas, normalizar
 from protecoes import PADROES, processar_entrada
+from auditor import auditar
 from ferramenta_llm import PlanoB, responder_com_llm
 from formatar import DOMINIOS_COM_FERRAMENTA, responder_com_ferramenta
 from roteador import pergunta_de_desempate, rotear
@@ -80,6 +81,7 @@ class Estado(TypedDict, total=False):
     fichas: list
     resposta: str
     modo: str
+    auditoria: dict      # o que o auditor completou ou removeu (Fase 2)
     datas_validas: list  # datas reais vindas da ferramenta (o revisar não troca)
     plano_b: str   # por que o modo com IA não respondeu (argumento inválido etc.)
     origem: str    # de onde veio a resposta (fichas, sensores, simulação...)
@@ -246,6 +248,14 @@ def corrigir_datas(texto: str, fichas: list, validas: list = ()) -> str:
     return DATA.sub(trocar, texto)
 
 
+def no_auditar(estado: Estado) -> Estado:
+    """Só em resposta do LLM sobre fichas: completa fatos da linha usada e remove passos sem apoio."""
+    if estado.get("modo") != "llm" or not estado.get("fichas"):
+        return {}
+    texto, relatorio = auditar(estado["resposta"], estado["fichas"])
+    return {"resposta": texto, "auditoria": relatorio}
+
+
 def no_revisar(estado: Estado) -> Estado:
     """Camada de segurança por código, depois da IA."""
     texto = CODIGO_FICHA.sub(r"FC-\1", estado["resposta"])  # "FC‑02" (hífen especial) vira "FC-02"
@@ -279,6 +289,7 @@ def montar_grafo():
     g.add_node("ferramenta", no_ferramenta)
     g.add_node("buscar", no_buscar)
     g.add_node("gerar", no_gerar)
+    g.add_node("auditar", no_auditar)
     g.add_node("revisar", no_revisar)
     g.add_node("aviso", no_aviso)
     g.set_entry_point("proteger")
@@ -289,7 +300,8 @@ def montar_grafo():
     g.add_edge("ferramenta", "revisar")
     g.add_edge("desempatar", "aviso")
     g.add_edge("buscar", "gerar")
-    g.add_edge("gerar", "revisar")
+    g.add_edge("gerar", "auditar")
+    g.add_edge("auditar", "revisar")
     g.add_edge("resposta_invalida", "aviso")
     g.add_edge("revisar", "aviso")
     g.add_edge("aviso", END)
@@ -318,7 +330,8 @@ def responder(mensagem: str) -> dict:
             "modo": final.get("modo", ""), "erro_llm": final.get("erro_llm", ""),
             "dominio": final.get("rota", {}).get("dominio", ""),
             "opcoes": final.get("rota", {}).get("opcoes", []),
-            "plano_b": final.get("plano_b", "")}
+            "plano_b": final.get("plano_b", ""),
+            "auditoria": final.get("auditoria", {})}
 
 
 def main():
