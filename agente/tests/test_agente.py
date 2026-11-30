@@ -92,3 +92,37 @@ def test_revisar_mantem_valor_e_passo_da_lista():
               "entrada": {"mencionou_dados": False}}
     saida = no_revisar(estado)["resposta"]
     assert "R$ 38,00." in saida and "\n3. Compareça" in saida and "OCULTO" not in saida
+
+
+# ------------------------------------------------ datas no nó revisar (juiz de 30/11/2026)
+import agente as modulo_agente  # noqa: E402
+
+
+def _revisar(resposta, fichas):
+    return no_revisar({"resposta": resposta, "fichas": fichas,
+                       "entrada": {"mencionou_dados": False}})["resposta"]
+
+
+def test_revisar_troca_data_inventada_pela_da_ficha():
+    saida = _revisar("Agende com 48 horas de antecedência.\n\n**Fonte:** FC-07, verificado em 30/11/2026.",
+                     ["FC-07"])
+    assert "30/11/2026" not in saida and "FC-07, verificado em 01/10/2026" in saida
+
+
+def test_revisar_mantem_data_certa_e_sem_fichas_nao_mexe():
+    certo = "R$ 38,00. Fonte: FC-01, verificada em 01/10/2026."
+    assert _revisar(certo, ["FC-01"]) == certo
+    assert "30/11/2026" in _revisar("Não encontrei. Hoje é 30/11/2026.", [])
+
+
+def test_revisar_usa_a_ficha_citada_mais_perto(monkeypatch):
+    monkeypatch.setitem(modulo_agente.BASE["FC-05"], "verificado_em", "15/09/2026")
+    saida = _revisar("Procuração simples (FC-05, 02/02/2020). Documento com foto (FC-07, 03/03/2020).",
+                     ["FC-07", "FC-05"])
+    assert "FC-05, 15/09/2026" in saida and "FC-07, 01/10/2026" in saida
+
+
+def test_revisar_aceita_hifen_especial_e_nao_duplica_fonte():
+    saida = _revisar("Não consulto CPF. (Ficha FC\u201102, 30/11/2026)", ["FC-02"])
+    assert "(Ficha FC-02, 01/10/2026)" in saida
+    assert "Fonte:" not in saida  # a ficha já foi citada: não acrescenta outra linha de fonte

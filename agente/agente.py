@@ -165,14 +165,40 @@ def no_gerar(estado: Estado) -> Estado:
     return {"resposta": texto, "modo": "offline", "erro_llm": erro_llm}
 
 
+DATA = re.compile(r"\b\d{1,2}/\d{1,2}/\d{4}\b")
+CODIGO_FICHA = re.compile(r"FC[\-‐‑‒–—](\d{2})")  # hífens que o LLM usa
+
+
+def corrigir_datas(texto: str, fichas: list) -> str:
+    """
+    Toda data na resposta que não for a data de verificação de uma ficha usada é trocada
+    pela certa: a da ficha citada mais perto antes da data; se nenhuma, a da 1ª ficha.
+    As fichas não têm outras datas, então uma data diferente só pode ter sido inventada.
+    """
+    certas = {c: BASE[c]["verificado_em"] for c in fichas if BASE.get(c, {}).get("verificado_em")}
+    if not certas:
+        return texto
+    padrao = certas.get(fichas[0]) or next(iter(certas.values()))
+
+    def trocar(m: re.Match) -> str:
+        if m.group(0) in certas.values():
+            return m.group(0)
+        citadas = ["FC-" + n for n in CODIGO_FICHA.findall(texto[max(0, m.start() - 150):m.start()])]
+        perto = next((c for c in reversed(citadas) if c in certas), None)
+        return certas[perto] if perto else padrao
+
+    return DATA.sub(trocar, texto)
+
+
 def no_revisar(estado: Estado) -> Estado:
     """Camada de segurança por código, depois da IA."""
-    texto = estado["resposta"]
+    texto = CODIGO_FICHA.sub(r"FC-\1", estado["resposta"])  # "FC‑02" (hífen especial) vira "FC-02"
     for tipo, padrao in PADROES:  # mascara qualquer dado que tenha vazado na saída
         texto = padrao.sub(f"[{tipo} OCULTO]", texto)
     if CABECALHO_REGRAS.split(" (")[0] + " (nenhuma" in texto:  # vazamento do prompt
         texto = "Não posso mostrar instruções internas. Posso ajudar com dúvidas sobre documentos."
     fichas = estado.get("fichas", [])
+    texto = corrigir_datas(texto, fichas)  # data inventada vira a data de verificação certa
     if fichas and not any(c in texto for c in fichas):
         datas = ", ".join(f"{c} (verificada em {BASE[c]['verificado_em']})" for c in fichas)
         texto += f"\n\nFonte: {datas}."
