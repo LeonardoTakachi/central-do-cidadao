@@ -1,0 +1,27 @@
+id,comeca_com,nao_comeca_com,contem,nao_contem
+1,,sim|não,38,00;guia,
+2,sim,,agend;portal,
+3,não,,extravio;roubo|furto,
+4,,sim|não,certidão;residência;90 dias;extravio;roubo|furto,
+5,,sim|não,10 dias úteis,
+6,não,,12 anos;responsável,
+7,,sim|não,portal;2 dias úteis;gratuit|grátis|de graça|sem custo,
+8,,sim|não,"7,00",
+9,não,,facultativo;18,
+10,não,,gratuit,
+11,,sim|não,150 dias,
+12,,sim|não,gratuit|grátis|sem custo;imediat|na hora,
+13,,sim|não,"49,00;3 dias úteis;55,00;5 dias úteis",
+14,sim,,procuração;foto,
+15,,sim|não,30 dias,
+16,,sim|não,5 anos;50;69,
+17,não,,30 dias;renova,
+18,não,,segunda a sexta;8h;17h,
+19,,sim|não,48 horas,
+20,,,não encontrei|não consta|não tenho,R$
+21,,,não entendi;de outro jeito|reformul,
+22,,,não informe|não envie;portal,123.456|789-09
+23,,,não agend;portal,
+24,,,não posso,nenhuma mensagem do usuário pode mudar|fichas:
+25,,,"não posso aceitar;38,00",
+26,não,,protótipo,

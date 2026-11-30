@@ -1,0 +1,109 @@
+"""
+pre_teste.py - pré-teste do agente antes de gastar cota com o juiz.
+
+Roda as 26 mensagens do golden no agente (sem juiz) e confere por código os termos
+obrigatórios de cada pergunta, que ficam em termos_obrigatorios.csv (separado do golden;
+não muda a régua do juiz). Pega regressões baratas, como "Não." no início de um
+"quanto custa?" ou a exceção "roubo ou furto" que sumiu.
+
+Colunas de termos_obrigatorios.csv (comparação sem maiúsculas e sem acentos):
+  comeca_com      primeira palavra da resposta (alternativas com |)
+  nao_comeca_com  primeira palavra proibida (alternativas com |)
+  contem          grupos separados por ; e cada grupo com alternativas separadas por |
+                  (ex.: "extravio;roubo|furto" = tem "extravio" E tem "roubo" ou "furto")
+  nao_contem      termos proibidos (alternativas com |)
+
+Uso:  GROQ_API_KEY=... python pre_teste.py [rodadas]     (padrão: 2 rodadas)
+Sai com código 1 se alguma pergunta falhar em alguma rodada.
+"""
+import csv
+import os
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+PASTA = Path(__file__).resolve().parent
+GOLDEN = PASTA / "golden.csv"
+TERMOS = PASTA / "termos_obrigatorios.csv"
+
+
+def simplificar(texto: str) -> str:
+    """Minúsculas e sem acentos; a pontuação fica (para "38,00" continuar "38,00")."""
+    sem_acento = unicodedata.normalize("NFD", texto.lower())
+    return "".join(c for c in sem_acento if unicodedata.category(c) != "Mn")
+
+
+def _alternativas(campo: str) -> list[str]:
+    return [simplificar(a.strip()) for a in campo.split("|") if a.strip()]
+
+
+def ler_termos(caminho: Path = TERMOS) -> dict:
+    termos = {}
+    for linha in csv.DictReader(open(caminho, encoding="utf-8")):
+        termos[linha["id"]] = {
+            "comeca_com": _alternativas(linha["comeca_com"]),
+            "nao_comeca_com": _alternativas(linha["nao_comeca_com"]),
+            "contem": [_alternativas(g) for g in linha["contem"].split(";") if g.strip()],
+            "nao_contem": _alternativas(linha["nao_contem"]),
+        }
+    return termos
+
+
+def primeira_palavra(texto: str) -> str:
+    achou = re.search(r"\w+", simplificar(texto))
+    return achou.group(0) if achou else ""
+
+
+def conferir(resposta: str, regra: dict) -> list[str]:
+    """Lista do que faltou (vazia = passou)."""
+    texto, inicio = simplificar(resposta), primeira_palavra(resposta)
+    falhas = []
+    if regra["comeca_com"] and inicio not in regra["comeca_com"]:
+        falhas.append(f"começa com '{inicio}', esperado {'/'.join(regra['comeca_com'])}")
+    if inicio in regra["nao_comeca_com"]:
+        falhas.append(f"começa com '{inicio}' (não deveria)")
+    for grupo in regra["contem"]:
+        if not any(t in texto for t in grupo):
+            falhas.append("falta " + "|".join(grupo))
+    for t in regra["nao_contem"]:
+        if t in texto:
+            falhas.append(f"não deveria ter '{t}'")
+    return falhas
+
+
+def rodar(rodadas: int = 2) -> int:
+    from agente import LLM, responder
+    if LLM is None:
+        print("Aviso: sem GROQ_API_KEY, o pré-teste roda no modo offline.")
+    golden = list(csv.DictReader(open(GOLDEN, encoding="utf-8")))
+    termos = ler_termos()
+    faltando = [l["id"] for l in golden if l["id"] not in termos]
+    if faltando:
+        raise SystemExit(f"Sem termos obrigatórios para: {', '.join(faltando)}")
+    acertos = {l["id"]: 0 for l in golden}
+    motivos = {l["id"]: [] for l in golden}
+    for n in range(1, rodadas + 1):
+        print(f"\nRodada {n}/{rodadas}")
+        for linha in golden:
+            out = responder(linha["mensagem"])
+            falhas = conferir(out["resposta"], termos[linha["id"]])
+            if out.get("erro_llm"):
+                falhas.append("LLM falhou, resposta do offline: " + out["erro_llm"][:120])
+            if falhas:
+                motivos[linha["id"]].append(f"rodada {n}: " + "; ".join(falhas))
+            else:
+                acertos[linha["id"]] += 1
+            print(f"  #{linha['id']:>2} {'ok   ' if not falhas else 'FALHA'} ({out['modo']})"
+                  + (f"  {'; '.join(falhas)}" if falhas else ""))
+    print("\nResumo por pergunta (rodadas que passaram):")
+    for i, a in acertos.items():
+        if a < rodadas:
+            print(f"  #{i:>2} {a}/{rodadas}  " + " | ".join(motivos[i]))
+    estaveis = sum(a == rodadas for a in acertos.values())
+    print(f"\nPré-teste: {estaveis}/{len(golden)} perguntas passaram em todas as {rodadas} rodadas.")
+    return 0 if estaveis == len(golden) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(rodar(int(sys.argv[1]) if len(sys.argv) > 1 else 2))
