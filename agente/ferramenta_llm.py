@@ -25,6 +25,7 @@ import ferramentas as f
 from base import BASE, buscar_fichas, normalizar
 from formatar import (NUMEROS_ESCRITOS, REGRA_GERAL_VOTO, data_br, extrair_energia, extrair_idade,
                       linhas_fc03_sem_idade)
+from polaridade import abertura_voto, corrigir_abertura
 from protecoes import proteger_dados
 
 FERRAMENTA_DO_DOMINIO = {"voto": f.situacao_voto, "energia": f.simular_energia,
@@ -164,6 +165,8 @@ def responder_com_llm(llm, dominio: str, texto: str) -> dict:
     resposta = _sem_linhas_de_fonte(getattr(final, "content", "") or "")
     if not resposta:
         raise PlanoB("resposta vazia")
+    if dominio == "voto":  # polaridade por código: a verdade vem do código da ferramenta
+        resposta = corrigir_abertura(resposta, abertura_voto(texto, resultado["codigo"]))
     return {"resposta": resposta + "\n\n" + rodape(dominio, resultado, conteudo),
             "fichas": fichas, "origem": resultado["origem"],
             "datas_validas": sorted(set(DATA.findall(texto_conteudo)))}

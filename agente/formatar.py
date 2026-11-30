@@ -11,6 +11,7 @@ import re
 
 import ferramentas as f
 from base import BASE, buscar_fichas, normalizar
+from polaridade import abertura_voto
 
 # Chaves passam pelo mesmo normalizar do texto ("duas" vira "dua", "três" vira "tre").
 NUMEROS_ESCRITOS = {normalizar(k): v for k, v in {
@@ -95,8 +96,8 @@ def _voto(texto: str):
     r = f.situacao_voto(idade, extrair_alfabetizado(texto))
     if not r["ok"]:
         return r["erro"] + " Escreva só a idade em anos (ex.: 17).", [], r["origem"]
-    abertura = {"obrigatorio": "Sim.", "facultativo": "Não.", "nao_pode": "Não."}[r["codigo"]]
-    partes = [f"{abertura} Com {idade} anos: {r['titulo'].lower()}. {r['texto']}",
+    abertura = abertura_voto(texto, r["codigo"])  # depende da pergunta: "é obrigatório?" x "posso votar?"
+    partes = [f"{abertura} Com {idade} anos: {r['titulo'].lower()}. {r['texto']}".strip(),
               REGRA_GERAL_VOTO, f"Fonte: {r['fonte']}."]
     fichas = []
     if "FC-03" in buscar_fichas(texto):  # sobre o título: só o que a Constituição não cobre

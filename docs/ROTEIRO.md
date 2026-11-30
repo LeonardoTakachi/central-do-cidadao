@@ -45,7 +45,7 @@ Objetivo: uma pergunta no totem chega ao agente, e ele usa o módulo certo (fich
 - [x] **Origem em toda resposta.** Campo `origem` no retorno de `responder()`: `"fichas Aurora (fictício)"`, `"gov.br/Procon (real)"`, `"sensores"`, `"simulação"` etc. A API repassa o campo.
 - [x] **Plano B.** LLM falhou (cota, rede, modelo aposentado) → tool + formatação sem IA, ou busca do PCP. O usuário nunca vê erro técnico.
 - [x] **Auditor por código (vindo do juiz de 30/11/2026).** → `agente/auditor.py`, nó `auditar` entre `gerar` e `revisar`; genérico (lê a linha da ficha usada), testado só com perguntas fora do golden. Depois do `gerar`, conferir contra a ficha e completar ou cair no offline, sem mais regras no prompt: passos que a ficha não traz (#19), valor sem o prazo da mesma linha (#13), exceção cortada (#3, "roubo ou furto") e horário omitido (#18). Usar `pre_teste.py` e `termos_obrigatorios.csv` para medir (incluir "sem agendamento" no #7).
-- [ ] **Checagem de polaridade por código** no nó `revisar`: se a ficha diz "não" e a resposta começa com "Sim" (ou o contrário), corrigir ou cair no modo offline. Era uma melhoria anotada no trabalho.
+- [x] **Checagem de polaridade por código** no nó `revisar`: se a ficha diz "não" e a resposta começa com "Sim" (ou o contrário), corrigir ou cair no modo offline. Era uma melhoria anotada no trabalho.
 - [ ] **Golden dataset ampliado.** Manter as 26 mensagens originais e acrescentar pelo menos 12 novas, 2 por domínio novo: energia, vagas, voto, consumidor, serviços e transporte. Incluir 1 injection e 1 dado pessoal entre as novas. Atualizar `juiz.py` para os novos tipos.
 - [ ] **Testes.** Roteamento das 38+ mensagens no modo offline, cada tool com entradas válidas e inválidas, e a API repassando `origem`.
 

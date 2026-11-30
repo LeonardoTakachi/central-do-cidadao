@@ -20,6 +20,7 @@ from langgraph.graph import END, StateGraph
 from base import BASE, buscar_fichas, normalizar
 from protecoes import PADROES, processar_entrada
 from auditor import auditar
+from polaridade import contradiz_a_ficha
 from ferramenta_llm import PlanoB, responder_com_llm
 from formatar import DOMINIOS_COM_FERRAMENTA, responder_com_ferramenta
 from roteador import pergunta_de_desempate, rotear
@@ -249,10 +250,17 @@ def corrigir_datas(texto: str, fichas: list, validas: list = ()) -> str:
 
 
 def no_auditar(estado: Estado) -> Estado:
-    """Só em resposta do LLM sobre fichas: completa fatos da linha usada e remove passos sem apoio."""
+    """
+    Só em resposta do LLM sobre fichas.
+    1. Polaridade: se a resposta começa com Sim/Não contra a frase da ficha (clara), usa o offline.
+    2. Auditor: completa fatos da linha usada e remove passos sem apoio.
+    """
     if estado.get("modo") != "llm" or not estado.get("fichas"):
         return {}
-    texto, relatorio = auditar(estado["resposta"], estado["fichas"])
+    pergunta, fichas = estado["entrada"]["texto_seguro"], estado["fichas"]
+    if contradiz_a_ficha(pergunta, estado["resposta"], fichas):
+        return {"resposta": _resposta_offline(pergunta, fichas), "modo": "offline", "plano_b": "polaridade"}
+    texto, relatorio = auditar(estado["resposta"], fichas)
     return {"resposta": texto, "auditoria": relatorio}
 
 
