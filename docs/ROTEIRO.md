@@ -20,8 +20,8 @@ Pico (Wokwi) ─ ponte ────┘           ├─ energia/     (banho)
 ## Pendências imediatas (fazer primeiro)
 
 - [x] Se `api/` não estiver no GitHub, commitar a Fase 1 e dar push.
-- [ ] Testar o `POST /perguntar` **com** `GROQ_API_KEY` definida: perguntas 1, 3, 10, 22 e 25 do `agente/golden.csv`. Conferir que vem `"modo": "llm"`, que cita a ficha e que não repete o CPF.
-- [ ] Rodar `python agente/juiz.py` uma vez com a chave e guardar `agente/resultados/julgamento.csv`. Referência do notebook: 23/26 (88%) na versão v3. Se ficar abaixo, investigar antes de seguir.
+- [x] Testar o `POST /perguntar` **com** `GROQ_API_KEY` definida: perguntas 1, 3, 10, 22 e 25 do `agente/golden.csv`. Conferir que vem `"modo": "llm"`, que cita a ficha e que não repete o CPF. → 5/5 com modo llm, ficha citada e CPF oculto (30/11/2026). Achou o falso positivo da regex NUMERO, já corrigido.
+- [x] Rodar `python agente/juiz.py` uma vez com a chave e guardar `agente/resultados/julgamento.csv`. Referência do notebook: 23/26 (88%) na versão v3. Se ficar abaixo, investigar antes de seguir. → 21/26 → 22/26 → **23/26** em 3 rodadas (30/11/2026). Detalhes por pergunta em `agente/README.md`.
 - [ ] Abrir o `iot/diagram.json` no Wokwi (projeto "Raspberry Pi Pico (MicroPython)", com `main.py` e `logica.py`) e conferir ligações e funcionamento. O arquivo foi gerado por script e nunca foi aberto. Corrigir o que for preciso.
 - [x] Perguntar ao Leonardo as decisões em aberto, que mudam as fases seguintes:
   1. O Giovane vai participar? (divisão de tarefas por fase) → **Não. Leonardo faz tudo; sem divisão por pessoa.**
@@ -44,6 +44,7 @@ Objetivo: uma pergunta no totem chega ao agente, e ele usa o módulo certo (fich
 - [ ] **Dados que a tool não pode receber.** A `situacao_voto` recebe só idade e alfabetização. Se o texto tiver data de nascimento, CPF etc., o filtro já ocultou e o agente pede só a idade.
 - [ ] **Origem em toda resposta.** Campo `origem` no retorno de `responder()`: `"fichas Aurora (fictício)"`, `"gov.br/Procon (real)"`, `"sensores"`, `"simulação"` etc. A API repassa o campo.
 - [ ] **Plano B.** LLM falhou (cota, rede, modelo aposentado) → tool + formatação sem IA, ou busca do PCP. O usuário nunca vê erro técnico.
+- [ ] **Auditor por código (vindo do juiz de 30/11/2026).** Depois do `gerar`, conferir contra a ficha e completar ou cair no offline, sem mais regras no prompt: passos que a ficha não traz (#19), valor sem o prazo da mesma linha (#13), exceção cortada (#3, "roubo ou furto") e horário omitido (#18). Usar `pre_teste.py` e `termos_obrigatorios.csv` para medir (incluir "sem agendamento" no #7).
 - [ ] **Checagem de polaridade por código** no nó `revisar`: se a ficha diz "não" e a resposta começa com "Sim" (ou o contrário), corrigir ou cair no modo offline. Era uma melhoria anotada no trabalho.
 - [ ] **Golden dataset ampliado.** Manter as 26 mensagens originais e acrescentar pelo menos 12 novas, 2 por domínio novo: energia, vagas, voto, consumidor, serviços e transporte. Incluir 1 injection e 1 dado pessoal entre as novas. Atualizar `juiz.py` para os novos tipos.
 - [ ] **Testes.** Roteamento das 38+ mensagens no modo offline, cada tool com entradas válidas e inválidas, e a API repassando `origem`.
