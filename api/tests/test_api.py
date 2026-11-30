@@ -242,3 +242,19 @@ def test_perguntar_servicos_le_o_cadastro_da_api():
 def test_perguntar_repassa_origem():
     assert c.post("/perguntar", json={"mensagem": "Quanto custa a segunda via do RG?"}).json()["origem"] == "fichas Aurora (fictício)"
     assert c.post("/perguntar", json={"mensagem": "tem vaga PCD?"}).json()["origem"] == "sensores"
+
+
+def test_perguntar_nao_repassa_erro_do_llm(monkeypatch):
+    import agente
+
+    class LLMQueFalha:
+        def bind_tools(self, tools, **kw):
+            return self
+
+        def invoke(self, msgs):
+            raise RuntimeError("RateLimitError: tokens per day (TPD)")
+
+    monkeypatch.setattr(agente, "LLM", LLMQueFalha())
+    corpo = c.post("/perguntar", json={"mensagem": "Quanto custa a segunda via do RG?"}).json()
+    assert corpo["modo"] == "offline" and "38,00" in corpo["resposta"]
+    assert "erro_llm" not in corpo and "plano_b" not in corpo and "RateLimit" not in str(corpo)
