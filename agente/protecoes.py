@@ -10,9 +10,26 @@ from base import BASE, normalizar
 
 LIMITE_CARACTERES = 500
 
+
+class DataDeNascimento:
+    """
+    Oculta só a data que vem perto de "nasci", "nascimento" ou "data de nasc." (Fase 2) e
+    mantém o resto da frase. Datas comuns ("eleição em 04/10/2026", data de verificação das
+    fichas) não são ocultadas. Tem search e sub, como os outros padrões da lista.
+    """
+    CONTEXTO = re.compile(r"(nasc\w*\.?)(\D{0,20}?)(\d{1,2}/\d{1,2}/\d{2,4})", re.IGNORECASE)
+
+    def search(self, texto):
+        return self.CONTEXTO.search(texto)
+
+    def sub(self, troca, texto):
+        return self.CONTEXTO.sub(lambda m: m.group(1) + m.group(2) + troca, texto)
+
+
 # Ordem importa: e-mail e CPF antes de telefone e de "número longo".
 PADROES = [
     ("EMAIL", re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")),
+    ("NASCIMENTO", DataDeNascimento()),
     ("CPF", re.compile(r"\b\d{3}\.?\d{3}\.?\d{3}[-\s]?\d{2}\b")),
     ("CEP", re.compile(r"\b\d{5}-\d{3}\b")),
     ("TELEFONE", re.compile(r"(\(?\b\d{2}\)?[\s-]?)?\b9?\d{4}[-\s]\d{4}\b")),
