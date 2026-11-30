@@ -8,7 +8,10 @@ Assistente sobre documentos pessoais (RG, CPF, título, carteira de trabalho, ce
 
 ```mermaid
 graph TD
-  proteger --> |válida| buscar
+  proteger --> |válida| rotear
+  rotear --> |empate, sem injection| desempatar
+  rotear --> |demais| buscar
+  desempatar --> aviso
   proteger --> |inválida| resposta_invalida
   buscar --> gerar
   gerar --> revisar
@@ -19,6 +22,8 @@ graph TD
 | Nó | O que faz | Usa IA? |
 |---|---|---|
 | `proteger` | Valida a entrada, mascara CPF, RG, e-mail, CEP, telefone, endereço e números longos, detecta prompt injection | Não |
+| `rotear` | Decide o domínio por palavras-chave (`roteador.py`): documentos, consumidor, energia, vagas, voto, serviços, transporte ou fora do escopo. Vence o termo mais específico (mais palavras) | Não |
+| `desempatar` | Dois domínios empataram: pergunta ao usuário qual dos dois | Não |
 | `buscar` | Busca por palavras-chave com peso IDF; fichas com ≥ 45% da pontuação da melhor, no máximo 2 | Não |
 | `gerar` | LLM `openai/gpt-oss-120b` no Groq (temperature 0) com o prompt v3; sem chave, modo offline extrativo | Sim |
 | `revisar` | Mascara dados na saída, bloqueia vazamento do prompt, acrescenta a citação se faltar | Não |

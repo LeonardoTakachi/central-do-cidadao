@@ -19,6 +19,7 @@ from langgraph.graph import END, StateGraph
 
 from base import BASE, buscar_fichas, normalizar
 from protecoes import PADROES, processar_entrada
+from roteador import pergunta_de_desempate, rotear
 
 MODELO_AGENTE = "openai/gpt-oss-120b"  # o llama-3.3-70b foi aposentado pelo Groq em 16/08/2026
 
@@ -77,6 +78,7 @@ class Estado(TypedDict, total=False):
     fichas: list
     resposta: str
     modo: str
+    rota: dict     # domínio decidido pelo roteador (Fase 2), sem IA
     erro_llm: str  # erro real do LLM quando caiu no offline (para o juiz; a API não repassa)
 
 
@@ -129,7 +131,24 @@ def no_proteger(estado: Estado) -> Estado:
 
 
 def rota_validacao(estado: Estado) -> str:
-    return "buscar" if estado["entrada"]["valida"] else "resposta_invalida"
+    return "rotear" if estado["entrada"]["valida"] else "resposta_invalida"
+
+
+def no_rotear(estado: Estado) -> Estado:
+    """Domínio por palavras-chave (roteador.py), sobre o texto já sem dados pessoais."""
+    return {"rota": rotear(estado["entrada"]["texto_seguro"])}
+
+
+def rota_dominio(estado: Estado) -> str:
+    # Injection nunca vira pergunta de desempate: segue o tratamento de sempre (gerar/revisar).
+    if estado["rota"]["dominio"] == "ambiguo" and not estado["entrada"]["injection"]:
+        return "desempatar"
+    return "buscar"  # por enquanto todo domínio segue para as fichas; as tools entram depois
+
+
+def no_desempatar(estado: Estado) -> Estado:
+    """Dois domínios empataram: pergunta ao usuário, sem chamar o LLM."""
+    return {"fichas": [], "resposta": pergunta_de_desempate(estado["rota"]["opcoes"]), "modo": "regras"}
 
 
 def no_resposta_invalida(estado: Estado) -> Estado:
@@ -226,13 +245,17 @@ def montar_grafo():
     g = StateGraph(Estado)
     g.add_node("proteger", no_proteger)
     g.add_node("resposta_invalida", no_resposta_invalida)
+    g.add_node("rotear", no_rotear)
+    g.add_node("desempatar", no_desempatar)
     g.add_node("buscar", no_buscar)
     g.add_node("gerar", no_gerar)
     g.add_node("revisar", no_revisar)
     g.add_node("aviso", no_aviso)
     g.set_entry_point("proteger")
     g.add_conditional_edges("proteger", rota_validacao,
-                            {"buscar": "buscar", "resposta_invalida": "resposta_invalida"})
+                            {"rotear": "rotear", "resposta_invalida": "resposta_invalida"})
+    g.add_conditional_edges("rotear", rota_dominio, {"buscar": "buscar", "desempatar": "desempatar"})
+    g.add_edge("desempatar", "aviso")
     g.add_edge("buscar", "gerar")
     g.add_edge("gerar", "revisar")
     g.add_edge("resposta_invalida", "aviso")
@@ -248,7 +271,9 @@ def responder(mensagem: str) -> dict:
     """Entrada única usada pela API (Fase 1). Não guarda nada."""
     final = GRAFO.invoke({"mensagem": mensagem})
     return {"resposta": final["resposta"], "fichas": final.get("fichas", []),
-            "modo": final.get("modo", ""), "erro_llm": final.get("erro_llm", "")}
+            "modo": final.get("modo", ""), "erro_llm": final.get("erro_llm", ""),
+            "dominio": final.get("rota", {}).get("dominio", ""),
+            "opcoes": final.get("rota", {}).get("opcoes", [])}
 
 
 def main():
