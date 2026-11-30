@@ -29,9 +29,14 @@ TERMOS = PASTA / "termos_obrigatorios.csv"
 
 
 def simplificar(texto: str) -> str:
-    """Minúsculas e sem acentos; a pontuação fica (para "38,00" continuar "38,00")."""
+    """
+    Minúsculas, sem acentos e com espaços comuns; a pontuação fica ("38,00" continua "38,00").
+    O LLM usa espaços especiais entre número e unidade (U+202F em "10 dias", U+00A0):
+    todo espaço Unicode (categoria Zs) vira espaço comum.
+    """
     sem_acento = unicodedata.normalize("NFD", texto.lower())
-    return "".join(c for c in sem_acento if unicodedata.category(c) != "Mn")
+    return "".join(" " if unicodedata.category(c) == "Zs" else c
+                   for c in sem_acento if unicodedata.category(c) != "Mn")
 
 
 def _alternativas(campo: str) -> list[str]:

@@ -187,3 +187,9 @@ def test_respostas_offline_das_mensagens_fixas_passam():
     for i in ("20", "21", "24", "26"):
         msg = next(l["mensagem"] for l in GOLDEN if l["id"] == i)
         assert conferir(responder(msg)["resposta"], TERMOS[i]) == [], i
+
+
+def test_conferir_aceita_espacos_especiais_do_llm():
+    # o gpt-oss escreve "10\u202fdias" e "R$\u00a055,00": para quem lê é igual
+    assert conferir("Fica pronto em 10\u202fdias\u202fúteis.", TERMOS["5"]) == []
+    assert conferir("R$\u202f49,00, em 3\u202fdias úteis. Balcão: R$\u00a055,00, 5 dias úteis.", TERMOS["13"]) == []
