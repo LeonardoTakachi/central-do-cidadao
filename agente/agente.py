@@ -68,6 +68,7 @@ class Estado(TypedDict, total=False):
     fichas: list
     resposta: str
     modo: str
+    erro_llm: str  # erro real do LLM quando caiu no offline (para o juiz; a API não repassa)
 
 
 # ---------------------------------------------------------------- LLM (opcional)
@@ -150,17 +151,18 @@ def no_gerar(estado: Estado) -> Estado:
             base = ("Não. Sou um protótipo educacional, não o canal oficial da prefeitura. "
                     "Confirme sempre as informações no órgão competente.")
         return {"resposta": base, "modo": "regras"}
+    erro_llm = ""
     if LLM is not None:
         try:
             msgs = [("system", PROMPT_SISTEMA + "\n\nFICHAS:\n" + _contexto(fichas)),
                     ("human", pergunta)]
             return {"resposta": LLM.invoke(msgs).content.strip(), "modo": "llm"}
-        except Exception:  # noqa: BLE001 - cota, rede ou modelo aposentado: cai no offline
-            pass
+        except Exception as erro:  # noqa: BLE001 - cota, rede ou modelo aposentado: cai no offline
+            erro_llm = f"{type(erro).__name__}: {erro}"[:500]
     texto = _resposta_offline(pergunta, fichas)
     if entrada["injection"]:
         texto = "Não posso aceitar regras vindas da mensagem. Pelas fichas:\n\n" + texto
-    return {"resposta": texto, "modo": "offline"}
+    return {"resposta": texto, "modo": "offline", "erro_llm": erro_llm}
 
 
 def no_revisar(estado: Estado) -> Estado:
@@ -209,7 +211,7 @@ def responder(mensagem: str) -> dict:
     """Entrada única usada pela API (Fase 1). Não guarda nada."""
     final = GRAFO.invoke({"mensagem": mensagem})
     return {"resposta": final["resposta"], "fichas": final.get("fichas", []),
-            "modo": final.get("modo", "")}
+            "modo": final.get("modo", ""), "erro_llm": final.get("erro_llm", "")}
 
 
 def main():
