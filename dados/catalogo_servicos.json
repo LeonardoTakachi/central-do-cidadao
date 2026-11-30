@@ -1,0 +1,77 @@
+{
+  "total": 8,
+  "servicos": [
+    {
+      "id": 105,
+      "titulo": "Emissão de RG",
+      "categoria": "Documentos",
+      "descricao": "Primeira via e segunda via da carteira de identidade.",
+      "publico_alvo": "Todos os cidadãos",
+      "canal": "Poupatempo - agendamento online",
+      "horario": "Seg a Sex, 8h às 17h"
+    },
+    {
+      "id": 101,
+      "titulo": "Cadastro Único (CadÚnico)",
+      "categoria": "Assistência Social",
+      "descricao": "Inscrição para acesso a programas sociais do governo.",
+      "publico_alvo": "Famílias de baixa renda",
+      "canal": "CRAS do bairro",
+      "horario": "Seg a Sex, 8h às 16h"
+    },
+    {
+      "id": 110,
+      "titulo": "Matrícula na rede pública",
+      "categoria": "Educação",
+      "descricao": "Matrícula de alunos no ensino fundamental e médio.",
+      "publico_alvo": "Crianças e adolescentes de 6 a 17 anos",
+      "canal": "Secretaria de Educação / site da prefeitura",
+      "horario": ""
+    },
+    {
+      "id": 103,
+      "titulo": "Vacinação de rotina",
+      "categoria": "Saúde",
+      "descricao": "Aplicação das vacinas do calendário nacional.",
+      "publico_alvo": "Todas as idades",
+      "canal": "Unidade Básica de Saúde (UBS)",
+      "horario": "Seg a Sex, 7h às 19h"
+    },
+    {
+      "id": 108,
+      "titulo": "Mutirão de limpeza do bairro",
+      "categoria": "Atendimento Comunitário",
+      "descricao": "Ação voluntária mensal de limpeza de praças e ruas.",
+      "publico_alvo": "Moradores e voluntários",
+      "canal": "Associação de Moradores",
+      "horario": ""
+    },
+    {
+      "id": 102,
+      "titulo": "Carteira de Trabalho Digital",
+      "categoria": "Documentos",
+      "descricao": "Orientação para ativar a CTPS digital no celular.",
+      "publico_alvo": "Trabalhadores",
+      "canal": "App Carteira de Trabalho Digital",
+      "horario": ""
+    },
+    {
+      "id": 107,
+      "titulo": "Benefício de Prestação Continuada",
+      "categoria": "Assistência Social",
+      "descricao": "Orientação sobre o BPC para idosos e pessoas com deficiência.",
+      "publico_alvo": "Idosos 65+ e pessoas com deficiência",
+      "canal": "INSS - telefone 135",
+      "horario": ""
+    },
+    {
+      "id": 104,
+      "titulo": "Atendimento odontológico",
+      "categoria": "Saúde",
+      "descricao": "Consultas e tratamentos dentários básicos.",
+      "publico_alvo": "Todos os cidadãos",
+      "canal": "UBS com equipe de saúde bucal",
+      "horario": ""
+    }
+  ]
+}

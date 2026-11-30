@@ -22,7 +22,9 @@ c = TestClient(app)
 
 
 @pytest.fixture(autouse=True)
-def estado_limpo():
+def estado_limpo(tmp_path, monkeypatch):
+    # o catálogo JSON vai para uma pasta temporária: os testes não mexem em dados/
+    monkeypatch.setattr(rota_servicos, "ARQUIVO_CATALOGO", tmp_path / "catalogo_servicos.json")
     rota_servicos.carregar_exemplos()
     rota_vagas._estado.update(ocupadas=None, atualizado_em=None)
 
@@ -85,6 +87,42 @@ def test_servicos_crud_completo():
     assert c.put("/servicos/999", json={"canal": "UBS ou app"}).json()["canal"] == "UBS ou app"
     assert c.delete("/servicos/999").status_code == 200
     assert c.get("/servicos/999").status_code == 404
+
+
+def test_servicos_exportar_igual_ao_cadastro_e_nao_vira_id():
+    r = c.get("/servicos/exportar")
+    assert r.status_code == 200  # a rota vem antes de /{id_servico}
+    exportado = r.json()
+    assert exportado["total"] == 8 == len(exportado["servicos"])
+    # ordem do cadastro (lista encadeada), não a ordem por ID que o GET /servicos aplica
+    assert [s["id"] for s in exportado["servicos"]] == [s.id for s in rota_servicos.LISTA]
+
+
+def test_servicos_toda_alteracao_grava_o_json():
+    import json
+    arquivo = rota_servicos.ARQUIVO_CATALOGO
+
+    def no_arquivo():
+        return {s["id"]: s for s in json.loads(arquivo.read_text(encoding="utf-8"))["servicos"]}
+
+    assert not arquivo.exists()  # só carregar os exemplos não grava
+    novo = {"id": 997, "titulo": "Vacinação", "categoria": "Saúde", "descricao": "Campanha",
+            "publico_alvo": "Todos", "canal": "UBS"}
+    c.post("/servicos", json=novo)
+    assert no_arquivo()[997]["titulo"] == "Vacinação"
+    c.put("/servicos/997", json={"canal": "UBS e escolas"})
+    assert no_arquivo()[997]["canal"] == "UBS e escolas"
+    c.delete("/servicos/997")
+    assert 997 not in no_arquivo()
+    assert json.loads(arquivo.read_text(encoding="utf-8")) == c.get("/servicos/exportar").json()
+    assert not arquivo.with_suffix(".tmp").exists()  # gravação atômica não deixa sobra
+
+
+def test_servicos_falha_nao_grava():
+    c.post("/servicos", json={"id": 101, "titulo": "x", "categoria": "Saúde", "descricao": "x",
+                              "publico_alvo": "x", "canal": "x"})  # ID 101 já existe: 409
+    c.delete("/servicos/123456")                                    # não existe: 404
+    assert not rota_servicos.ARQUIVO_CATALOGO.exists()
 
 
 def test_servicos_validacao():

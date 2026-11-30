@@ -4,8 +4,13 @@
 Os registros ficam na ListaEncadeada do trabalho (não em lista nativa do Python).
 A pesquisa e a ordenação usam os algoritmos implementados à mão (pesquisa linear e Merge Sort).
 O cadastro fica em memória: reiniciar a API volta para os 8 exemplos fictícios.
+Toda alteração (POST, PUT, DELETE) grava o catálogo em dados/catalogo_servicos.json,
+gerado a partir da lista encadeada; GET /servicos/exportar devolve o mesmo conteúdo.
 """
+import json
+import os
 import threading
+from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field, field_validator
@@ -37,6 +42,24 @@ carregar_exemplos()
 def _dict(s: Servico) -> dict:
     return {"id": s.id, "titulo": s.titulo, "categoria": s.categoria, "descricao": s.descricao,
             "publico_alvo": s.publico_alvo, "canal": s.canal, "horario": s.horario}
+
+
+# Os testes apontam esta variável para uma pasta temporária (não sujam o repositório).
+ARQUIVO_CATALOGO = Path(__file__).resolve().parents[2] / "dados" / "catalogo_servicos.json"
+
+
+def _catalogo() -> dict:
+    """Catálogo na ordem da lista encadeada. Chamar com a TRAVA já fechada."""
+    itens = [_dict(s) for s in LISTA]
+    return {"total": len(itens), "servicos": itens}
+
+
+def _gravar_catalogo():
+    """Grava o JSON de forma atômica (arquivo temporário + rename). Chamar com a TRAVA fechada."""
+    ARQUIVO_CATALOGO.parent.mkdir(parents=True, exist_ok=True)
+    temporario = ARQUIVO_CATALOGO.with_suffix(".tmp")
+    temporario.write_text(json.dumps(_catalogo(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(temporario, ARQUIVO_CATALOGO)
 
 
 def _validar_categoria(valor):
@@ -104,7 +127,14 @@ def categorias():
     return {"categorias": list(CATEGORIAS)}
 
 
-@router.get("/{id_servico}")
+@router.get("/exportar")
+def exportar():
+    """Catálogo completo em JSON, na ordem do cadastro (o mesmo de dados/catalogo_servicos.json)."""
+    with TRAVA:
+        return _catalogo()
+
+
+@router.get("/{id_servico}")  # depois de /exportar: senão "exportar" seria lido como ID
 def consultar(id_servico: int):
     with TRAVA:
         s = LISTA.buscar_por_id(id_servico)
@@ -121,6 +151,7 @@ def cadastrar(novo: ServicoNovo):
     with TRAVA:
         if not LISTA.inserir_no_fim(s):
             raise HTTPException(409, f"Já existe um serviço com o ID {novo.id}.")
+        _gravar_catalogo()
     return {**_dict(s), "dados_removidos": tipos}
 
 
@@ -135,6 +166,7 @@ def atualizar(id_servico: int, mudancas: ServicoAtualizacao):
         if not LISTA.atualizar(id_servico, **novos):
             raise HTTPException(404, "Serviço não encontrado.")
         s = LISTA.buscar_por_id(id_servico)
+        _gravar_catalogo()
     return {**_dict(s), "dados_removidos": tipos}
 
 
@@ -142,6 +174,8 @@ def atualizar(id_servico: int, mudancas: ServicoAtualizacao):
 def excluir(id_servico: int):
     with TRAVA:
         removido = LISTA.remover(id_servico)
+        if removido is not None:
+            _gravar_catalogo()
     if removido is None:
         raise HTTPException(404, "Serviço não encontrado.")
     return {"removido": _dict(removido)}
