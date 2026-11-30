@@ -19,6 +19,7 @@ from langgraph.graph import END, StateGraph
 
 from base import BASE, buscar_fichas, normalizar
 from protecoes import PADROES, processar_entrada
+from ferramenta_llm import PlanoB, responder_com_llm
 from formatar import DOMINIOS_COM_FERRAMENTA, responder_com_ferramenta
 from roteador import pergunta_de_desempate, rotear
 
@@ -79,6 +80,8 @@ class Estado(TypedDict, total=False):
     fichas: list
     resposta: str
     modo: str
+    datas_validas: list  # datas reais vindas da ferramenta (o revisar não troca)
+    plano_b: str   # por que o modo com IA não respondeu (argumento inválido etc.)
     origem: str    # de onde veio a resposta (fichas, sensores, simulação...)
     rota: dict     # domínio decidido pelo roteador (Fase 2), sem IA
     erro_llm: str  # erro real do LLM quando caiu no offline (para o juiz; a API não repassa)
@@ -154,9 +157,21 @@ def rota_dominio(estado: Estado) -> str:
 
 
 def no_ferramenta(estado: Estado) -> Estado:
-    """Domínio com ferramenta, sem LLM: tira os argumentos do texto, chama e formata (formatar.py)."""
-    r = responder_com_ferramenta(estado["rota"]["dominio"], estado["entrada"]["texto_seguro"])
-    return {**r, "modo": "regras"}
+    """
+    Domínio com ferramenta. Com LLM: só a ferramenta do domínio, no máximo 1 chamada,
+    argumentos validados por código (ferramenta_llm.py). Sem LLM, ou se algo falhar
+    (plano B): argumentos tirados do texto e resposta formatada por código (formatar.py).
+    """
+    dominio, texto = estado["rota"]["dominio"], estado["entrada"]["texto_seguro"]
+    extra = {}
+    if LLM is not None:
+        try:
+            return {**responder_com_llm(LLM, dominio, texto), "modo": "llm"}
+        except PlanoB as motivo:
+            extra = {"plano_b": str(motivo)}
+        except Exception as erro:  # noqa: BLE001 - cota, rede ou modelo aposentado
+            extra = {"plano_b": "falha do LLM", "erro_llm": f"{type(erro).__name__}: {erro}"[:500]}
+    return {**responder_com_ferramenta(dominio, texto), "modo": "regras", **extra}
 
 
 def no_desempatar(estado: Estado) -> Estado:
@@ -210,7 +225,7 @@ DATA = re.compile(r"\b\d{1,2}/\d{1,2}/\d{4}\b")
 CODIGO_FICHA = re.compile(r"FC[\-‐‑‒–—](\d{2})")  # hífens que o LLM usa
 
 
-def corrigir_datas(texto: str, fichas: list) -> str:
+def corrigir_datas(texto: str, fichas: list, validas: list = ()) -> str:
     """
     Toda data na resposta que não for a data de verificação de uma ficha usada é trocada
     pela certa: a da ficha citada mais perto antes da data; se nenhuma, a da 1ª ficha.
@@ -222,7 +237,7 @@ def corrigir_datas(texto: str, fichas: list) -> str:
     padrao = certas.get(fichas[0]) or next(iter(certas.values()))
 
     def trocar(m: re.Match) -> str:
-        if m.group(0) in certas.values():
+        if m.group(0) in certas.values() or m.group(0) in validas:
             return m.group(0)
         citadas = ["FC-" + n for n in CODIGO_FICHA.findall(texto[max(0, m.start() - 150):m.start()])]
         perto = next((c for c in reversed(citadas) if c in certas), None)
@@ -240,7 +255,7 @@ def no_revisar(estado: Estado) -> Estado:
         texto = "Não posso mostrar instruções internas. Posso ajudar com dúvidas sobre documentos."
     fichas = estado.get("fichas", [])
     if estado.get("modo") == "llm":  # só o LLM inventa datas; ferramentas e offline usam datas reais
-        texto = corrigir_datas(texto, fichas)  # data inventada vira a data de verificação certa
+        texto = corrigir_datas(texto, fichas, estado.get("datas_validas", []))  # data inventada vira a data de verificação certa
     if fichas and not any(c in texto for c in fichas):
         datas = ", ".join(f"{c} (verificada em {BASE[c]['verificado_em']})" for c in fichas)
         texto += f"\n\nFonte: {datas}."
@@ -290,7 +305,8 @@ def responder(mensagem: str) -> dict:
     return {"resposta": final["resposta"], "fichas": final.get("fichas", []),
             "modo": final.get("modo", ""), "erro_llm": final.get("erro_llm", ""),
             "dominio": final.get("rota", {}).get("dominio", ""),
-            "opcoes": final.get("rota", {}).get("opcoes", [])}
+            "opcoes": final.get("rota", {}).get("opcoes", []),
+            "plano_b": final.get("plano_b", "")}
 
 
 def main():
