@@ -187,13 +187,29 @@ def partes_servicos(r: dict, texto: str) -> dict:
     return partes(r["origem"], abertura, bloco, "Fonte: cadastro de serviços da Central (fictício).")
 
 
+# Pergunta sobre linha, horário, destino ou ponto: isso o módulo de frota não tem.
+PERGUNTA_DE_LINHA = re.compile(r"\blinha|\bhorari|\b(?:qual|que|quai) onibu|\bvai (?:para|pro|pra|ate)\b"
+                               r"|\bpassa\b|\bponto\b")
+
+
 def partes_transporte(r: dict, texto: str) -> dict:
     def linha(valores):
         return ", ".join(f"{reg} {v}" for reg, v in zip(r["regioes"], valores))
-    bloco = (f"- Total: {r['total']} ônibus.\n- Hoje: {linha(r['atual'])}.\n"
-             f"- Pela demanda: {linha(r['necessario'])}.\n- Proposta de redistribuição: {linha(r['proposta'])}.")
-    abertura = "Não tenho linhas nem horários de ônibus. Tenho a distribuição da frota por região:"
-    return partes(r["origem"], abertura, bloco, "Fonte: simulação com dados hipotéticos do enunciado.")
+    t = normalizar(texto)
+    i = next((i for i, reg in enumerate(r["regioes"]) if re.search(rf"\b{normalizar(reg)}\b", t)), None)
+    blocos = []
+    if i is not None:  # a região perguntada vem primeiro
+        blocos.append(f"- {r['regioes'][i]}: {r['atual'][i]} ônibus hoje; pela demanda, seriam necessários "
+                      f"{r['necessario'][i]}.")
+    blocos.append(f"- Total: {r['total']} ônibus.\n- Hoje: {linha(r['atual'])}.\n"
+                  f"- Pela demanda: {linha(r['necessario'])}.\n- Proposta de redistribuição: {linha(r['proposta'])}.")
+    if PERGUNTA_DE_LINHA.search(t):
+        abertura = "Não tenho linhas nem horários de ônibus. Tenho a distribuição da frota por região:"
+    elif i is not None:
+        abertura = f"Frota de ônibus da região {r['regioes'][i]} (dados hipotéticos):"
+    else:
+        abertura = "Distribuição da frota de ônibus por região (dados hipotéticos):"
+    return partes(r["origem"], abertura, "\n".join(blocos), "Fonte: simulação com dados hipotéticos do enunciado.")
 
 
 PARTES = {"voto": partes_voto, "energia": partes_energia, "vagas": partes_vagas,

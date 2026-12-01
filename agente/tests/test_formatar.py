@@ -161,3 +161,21 @@ def test_reais_e_numero_br():
     from formatar import numero_br, reais
     assert reais(45) == "R$ 45,00" and reais(2300) == "R$ 2.300,00" and reais(1234.5) == "R$ 1.234,50"
     assert numero_br(6.1) == "6,1" and numero_br(8.0) == "8" and numero_br(44) == "44"
+
+
+# ---------------------------------------------------------------- transporte: região perguntada (#37)
+def test_transporte_pergunta_de_regiao_comeca_pela_regiao():
+    t = _texto(responder("Quantos ônibus rodam na região Sul?"))
+    assert t.startswith("Frota de ônibus da região Sul") and "Não tenho linhas" not in t
+    assert "- Sul: 20 ônibus hoje; pela demanda, seriam necessários 19." in t and "Total: 72 ônibus" in t
+
+
+def test_transporte_pergunta_geral_sem_regiao():
+    t = _texto(responder("Como está distribuída a frota de ônibus?"))
+    assert t.startswith("Distribuição da frota") and "Não tenho linhas" not in t
+
+
+@pytest.mark.parametrize("pergunta", ["Qual o horário do ônibus da zona Leste?", "Que ônibus passa no hospital?"])
+def test_transporte_linha_ou_horario_admite_que_nao_tem(pergunta):
+    t = _texto(responder(pergunta))
+    assert t.startswith("Não tenho linhas nem horários")
