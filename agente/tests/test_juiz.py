@@ -114,3 +114,10 @@ def test_cota_do_agente_tambem_para(ambiente, monkeypatch):
 
 def test_erro_esconde_organizacao():
     assert juiz.limpar_erro("limite em org_01abcXYZ tokens per day") == "limite em org_*** tokens per day"
+
+
+
+def test_juiz_v4_exemplo_de_pergunta_nao_e_invencao():
+    assert juiz.VERSAO_JUIZ == "v4"
+    assert "exemplos de como escrever a pergunta" in juiz.PROMPT_JUIZ
+    assert "avisos fixos" in juiz.PROMPT_JUIZ  # as exceções da v3 continuam
