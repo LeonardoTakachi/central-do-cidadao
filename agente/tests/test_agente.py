@@ -228,3 +228,15 @@ def test_palavras_dos_dominios_com_ferramenta_sao_validas(texto):
 def test_pre_teste_aceita_horario_com_espaco():
     regra = ler_termos()["18"]
     assert conferir("Não. De segunda a sexta, das 8 h às 17 h.", regra) == []
+
+
+
+def test_pre_teste_para_quando_a_cota_acaba(tmp_path, monkeypatch):
+    import agente
+    import ferramentas
+    import pre_teste
+    monkeypatch.setitem(ferramentas.FONTES, "vagas", ferramentas.FONTES["vagas"])
+    monkeypatch.setattr(agente, "responder", lambda m: {
+        "resposta": "x", "modo": "offline", "erro_llm": "RateLimitError: Error code: 429 - tokens per day (TPD)"})
+    assert pre_teste.rodar(1, tmp_path / "p.csv") == 2
+    assert pre_teste.cota_esgotada("Rate limit reached") and not pre_teste.cota_esgotada("timeout")

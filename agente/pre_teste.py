@@ -17,7 +17,8 @@ Colunas de termos_obrigatorios.csv (comparação sem maiúsculas e sem acentos):
   nao_contem      termos proibidos (alternativas com |)
 
 Uso:  GROQ_API_KEY=... python pre_teste.py [rodadas]     (padrão: 2 rodadas)
-Sai com código 1 se alguma pergunta falhar em alguma rodada.
+Sai com código 1 se alguma pergunta falhar em alguma rodada, e com código 2 se a cota do
+Groq acabar no meio (para na hora: respostas do offline não valem como pré-teste).
 """
 import csv
 import os
@@ -83,6 +84,10 @@ def conferir(resposta: str, regra: dict) -> list[str]:
     return falhas
 
 
+def cota_esgotada(erro: str) -> bool:
+    return bool(re.search(r"\b429\b|rate limit|tokens per day", erro or "", re.IGNORECASE))
+
+
 def rodar(rodadas: int = 2, saida: Path = SAIDA) -> int:
     import agente
     from ferramentas import usar_cenario_de_avaliacao
@@ -104,6 +109,10 @@ def rodar(rodadas: int = 2, saida: Path = SAIDA) -> int:
             print(f"\nRodada {n}/{rodadas}")
             for linha in golden:
                 out = agente.responder(linha["mensagem"])
+                if cota_esgotada(out.get("erro_llm", "")):
+                    print(f"\nCota do Groq esgotada no #{linha['id']} da rodada {n}: "
+                          "pré-teste interrompido. Rode de novo mais tarde.")
+                    return 2
                 falhas = conferir(out["resposta"], termos[linha["id"]])
                 if out.get("erro_llm"):
                     falhas.append("LLM falhou, resposta do offline: " + out["erro_llm"][:120])
