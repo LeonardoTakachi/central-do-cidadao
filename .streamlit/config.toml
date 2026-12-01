@@ -1,0 +1,10 @@
+# Tema do totem e do painel (Fase 3): as cores da demo da Central.
+[theme]
+base = "light"
+primaryColor = "#1F4FD1"
+backgroundColor = "#F4F6F8"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0B1324"
+
+[browser]
+gatherUsageStats = false

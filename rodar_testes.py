@@ -11,7 +11,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
 PASTAS = {"api": "tests", "agente": "tests", "busca": "tests", "cadastro": "tests", "energia": "testes",
-          "frota": "tests", "indicadores": "tests", "iot": "tests", "regras": "tests"}
+          "frota": "tests", "indicadores": "tests", "iot": "tests", "regras": "tests", "web": "tests"}
 
 
 def main():
