@@ -113,3 +113,18 @@ def test_cabecalho_nunca_e_acrescentado(monkeypatch):
     r = responder_com(monkeypatch, "Que papéis levo para refazer a identidade perdida?",
                       "Documentos necessários para a segunda via: certidão e comprovante de residência dos últimos 90 dias.")
     assert "Da ficha FC-01: Documentos necessários" not in r["resposta"]
+
+
+
+def test_frase_com_o_numero_citado_precisa_das_outras_palavras(monkeypatch):
+    # cita o valor e "portal", mas não "em PDF": 2 de 3 palavras da frase (abaixo de 75%)
+    r = responder_com(monkeypatch, "Quanto sai a certidão de óbito pela internet?",
+                      "R$ 49,00 pelo portal, pronta em 3 dias úteis.")
+    assert "Da ficha FC-05: Pelo portal, em PDF: R$ 49,00" in r["resposta"]
+
+
+def test_frase_sem_o_numero_citado_nao_e_cobrada(monkeypatch):
+    # a resposta cita a 2ª via: "primeira via é gratuita" (outra frase da mesma linha) não é cobrada
+    r = responder_com(monkeypatch, "Qual o valor da segunda via da identidade?",
+                      "A segunda via custa R$ 38,00, paga por guia gerada no portal.")
+    assert r["auditoria"]["completou"] == []

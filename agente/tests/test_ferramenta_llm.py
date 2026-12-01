@@ -196,3 +196,22 @@ def test_transporte_pergunta_de_linha_nao_usa_frase_do_llm(monkeypatch):
     t = agente.responder("Que ônibus passa na rodoviária?")["resposta"]
     assert t.startswith("Não tenho linhas nem horários") and "região Sul." not in t
     assert len(llm.mensagens) == 1  # nem pediu a frase: a abertura do código é a resposta
+
+
+
+def test_sim_nao_sai_da_frase_quando_a_pergunta_nao_e_de_sim_ou_nao(monkeypatch):
+    usar(monkeypatch, chamada("buscar_consumidor", pergunta="Pix por engano"),
+         AIMessage(content="Sim, devolva o valor pelo botão do app."))
+    t = agente.responder("Caiu um Pix por engano na minha conta, o que eu faço?")["resposta"]
+    assert t.startswith("Devolva o valor pelo botão do app.")
+
+
+@pytest.mark.parametrize("com_llm", [True, False])
+def test_dados_para_o_juiz_iguais_nos_dois_modos(monkeypatch, com_llm):
+    import json
+    if com_llm:
+        usar(monkeypatch, chamada("situacao_voto", idade=17), AIMessage(content="Voto facultativo."))
+    r = agente.responder("Tenho 17 anos, sou obrigado a votar?")
+    assert r["modo"] == ("llm" if com_llm else "regras")
+    dados = json.loads(r["dados_ferramenta"])
+    assert "dos 18 aos 70 anos" in dados["regra_geral"] and dados["codigo"] == "facultativo"

@@ -13,6 +13,8 @@ fichas usadas e o texto da resposta.
 3. Completar: acrescenta a linha inteira da ficha, citada ("Da ficha FC-05: ..."), quando
    a linha usada tem fatos que faltam na resposta ou quando menos da metade das palavras
    dela aparece na resposta (ex.: "paga por guia gerada no portal", "em PDF").
+   Se a resposta traz um fato da linha (ex.: "R$ 49,00"), a frase da ficha com esse fato
+   precisa ter pelo menos 75% das outras palavras na resposta (senão falta o "em PDF").
    Passos numerados só contam pelos fatos. Nunca parafraseia: não há como inventar.
    Campos principais: se a resposta usa 2 ou mais dos campos Custo, Prazo e Agendamento,
    os que faltam entram também (ex.: "Agendamento: não é necessário").
@@ -50,6 +52,7 @@ ROTULO = re.compile(r"^\s*(?:[-*•]\s+)?([^:,]{2,45}):\s*")  # "Custo:"; com v�
 CAMPOS_PRINCIPAIS = ("custo", "prazo", "agendamento")
 FONTE = re.compile(r"^\W*fonte\W*:")
 COBERTURA_MINIMA = 0.5
+COBERTURA_FRASE_COM_FATO = 0.75
 
 
 def simplificar(texto: str) -> str:
@@ -140,9 +143,15 @@ def _falta(linha: str, resposta: str) -> list:
     if linha.rstrip().endswith(":"):  # cabeçalho ("Documentos necessários:"): nada a completar
         return []
     faltando = [f for f in fatos(linha) if not fato_presente(f, resposta)]
-    if not faltando and not PASSO.match(linha) and cobertura(linha, resposta) < COBERTURA_MINIMA:
-        faltando = ["linha: " + simplificar(conteudo(linha))[:60]]
-    return faltando
+    if faltando or PASSO.match(linha):
+        return faltando
+    if cobertura(linha, resposta) < COBERTURA_MINIMA:
+        return ["linha: " + simplificar(conteudo(linha))[:60]]
+    for frase in re.split(r"(?<=[.;])\s+", linha):  # a frase cujo número a resposta citou
+        if any(fato_presente(f, resposta) for f in fatos(frase)) and \
+                cobertura(frase, resposta) < COBERTURA_FRASE_COM_FATO:
+            return ["frase: " + simplificar(conteudo(frase))[:60]]
+    return []
 
 
 def completar(resposta: str, fichas: list, pergunta: str = "") -> tuple[str, list]:

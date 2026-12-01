@@ -11,7 +11,8 @@ O roteador (por código) já escolheu o domínio. Aqui o LLM:
 5. numa segunda chamada (tool_choice="none") o LLM vê o bloco e escreve SÓ uma frase curta de
    abertura. Ele não reescreve números: frase com algum dígito, vazia ou longa vira plano B.
    Polaridade por código (voto e vagas): frase sem Sim/Não ganha a abertura certa; frase que
-   começa com a palavra errada é trocada pela abertura do código. Quando a abertura do código
+   começa com a palavra errada é trocada pela abertura do código. Em pergunta que não é de sim
+   ou não, o "Sim"/"Não" do início da frase sai. Quando a abertura do código
    é a própria resposta (ex.: "Não tenho linhas nem horários"), o LLM não escreve frase.
    Linhas "Fonte:" escritas pelo LLM são removidas (ele chegou a chamar simulação de "real").
 
@@ -26,10 +27,9 @@ import re
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 
 import ferramentas as f
-from base import BASE, buscar_fichas, normalizar
-from formatar import (NUMEROS_ESCRITOS, PARTES, REGRA_GERAL_VOTO, data_br, extrair_energia,
-                      extrair_idade, linhas_fc03_sem_idade, montar)
-from polaridade import abertura, abertura_vagas, abertura_voto, corrigir_abertura
+from base import normalizar
+from formatar import NUMEROS_ESCRITOS, PARTES, dados_para_o_juiz, extrair_energia, extrair_idade, montar
+from polaridade import abertura, abertura_vagas, abertura_voto, corrigir_abertura, pergunta_sim_nao
 from protecoes import proteger_dados
 
 FERRAMENTA_DO_DOMINIO = {"voto": f.situacao_voto, "energia": f.simular_energia,
@@ -105,22 +105,6 @@ def validar_argumentos(dominio: str, args: dict, texto: str) -> dict:
 
 
 # ---------------------------------------------------------------- execução
-def _conteudo_do_resultado(dominio: str, resultado: dict, texto: str) -> dict:
-    """Resultado da ferramenta com os extras do voto: é o que o juiz recebe como fonte de verdade."""
-    conteudo = dict(resultado)
-    if "verificado_em" in conteudo:  # '2026-11-06' seria ocultado como número longo no revisar
-        conteudo["verificado_em"] = data_br(conteudo["verificado_em"])
-    if dominio == "voto":
-        conteudo["regra_geral"] = REGRA_GERAL_VOTO  # a idade vem só daqui (Constituição)
-        if "FC-03" in buscar_fichas(texto):
-            conteudo["titulo_de_eleitor_ficha_FC-03"] = {
-                "origem": "ficha da Central (Aurora, fictícia)",
-                "verificada_em": BASE["FC-03"]["verificado_em"],
-                "itens": linhas_fc03_sem_idade(),
-            }
-    return conteudo
-
-
 ABERTURA_CERTA = {"voto": lambda texto, r: abertura_voto(texto, r["codigo"]),
                   "vagas": lambda texto, r: abertura_vagas(texto, r)}
 
@@ -139,6 +123,12 @@ def frase_do_llm(texto: str) -> str:
     if len(frase) > TAMANHO_MAXIMO_FRASE:
         raise PlanoB("frase do LLM longa demais")
     return frase
+
+
+def tirar_abertura(frase: str):
+    """Tira o "Sim"/"Não" do início (pergunta que não é de sim ou não). Vazia -> None (frase do código)."""
+    resto = re.sub(r"^\W*\w+[\s.,;:!-]*", "", frase, count=1)
+    return f"{resto[:1].upper()}{resto[1:]}" if resto else None
 
 
 def responder_com_llm(llm, dominio: str, texto: str) -> dict:
@@ -161,7 +151,7 @@ def responder_com_llm(llm, dominio: str, texto: str) -> dict:
     if dominio == "servicos" and not resultado["total"]:
         raise PlanoB("nenhum serviço com o termo do LLM")
     p = PARTES[dominio](resultado, texto)  # bloco e rodapé por código, iguais aos do modo sem IA
-    dados = json.dumps(_conteudo_do_resultado(dominio, resultado, texto), ensure_ascii=False)
+    dados = json.dumps(dados_para_o_juiz(dominio, resultado, texto), ensure_ascii=False)
     frase = None  # None = abertura do código
     if p["bloco"] and not p.get("abertura_fixa"):  # sem bloco (ex.: sensores sem envio) ou fixa: só código
         mostrado = "DADOS QUE APARECEM LOGO DEPOIS DA SUA FRASE, EXATAMENTE ASSIM:\n" + p["bloco"]
@@ -173,6 +163,8 @@ def responder_com_llm(llm, dominio: str, texto: str) -> dict:
             frase = None  # começou com a palavra errada: o resto da frase também deve estar errado
         elif certa:
             frase = corrigir_abertura(frase, certa)
+        elif abertura(frase) and not pergunta_sim_nao(texto):  # "O que eu faço?" -> "Sim, devolva..."
+            frase = tirar_abertura(frase)
     resposta = montar(p, frase)
     return {"resposta": resposta, "fichas": p["fichas"], "origem": resultado["origem"],
             "datas_validas": sorted(set(DATA.findall(dados + resposta))), "dados_ferramenta": dados}

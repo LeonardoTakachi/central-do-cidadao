@@ -274,10 +274,28 @@ DOMINIOS_COM_FERRAMENTA = {"voto": _voto, "energia": _energia, "vagas": _vagas,
                            "consumidor": _consumidor, "servicos": _servicos, "transporte": _transporte}
 
 
+def dados_para_o_juiz(dominio: str, resultado: dict, texto: str) -> dict:
+    """Resultado da ferramenta com os extras que a resposta mostra (no voto: a regra geral da
+    Constituição e os itens da FC-03 sem idade). É a fonte de verdade do juiz, igual nos dois modos."""
+    conteudo = dict(resultado)
+    if "verificado_em" in conteudo:  # '2026-11-06' seria ocultado como número longo no revisar
+        conteudo["verificado_em"] = data_br(conteudo["verificado_em"])
+    if dominio == "voto" and resultado.get("ok"):
+        conteudo["regra_geral"] = REGRA_GERAL_VOTO  # a idade vem só daqui (Constituição)
+        if "FC-03" in buscar_fichas(texto):
+            conteudo["titulo_de_eleitor_ficha_FC-03"] = {
+                "origem": "ficha da Central (Aurora, fictícia)",
+                "verificada_em": BASE["FC-03"]["verificado_em"],
+                "itens": linhas_fc03_sem_idade(),
+            }
+    return conteudo
+
+
 def responder_com_ferramenta(dominio: str, texto: str) -> dict:
     """{"resposta", "fichas", "origem", "dados_ferramenta"} para um domínio com ferramenta, sem LLM."""
     f.ULTIMO_RESULTADO.set(None)
     p = DOMINIOS_COM_FERRAMENTA[dominio](texto)
     dados = f.ULTIMO_RESULTADO.get()
     return {"resposta": montar(p), "fichas": p["fichas"], "origem": p["origem"],
-            "dados_ferramenta": json.dumps(dados, ensure_ascii=False) if dados else ""}
+            "dados_ferramenta": json.dumps(dados_para_o_juiz(dominio, dados, texto), ensure_ascii=False)
+            if dados else ""}
