@@ -362,3 +362,26 @@ def test_indicadores_base_real_a_partir_de_30():
     assert r["base"] == "real" and r["atendimentos"] == 30 and r["por_tema"] == {"Documentos": 30}
     m = c.get("/indicadores/modelos").json()
     assert m["base"] == "real" and "r2" in m["bivariada"]
+
+
+
+# ---------------------------------------------------------------- Fase 3: catálogo ao iniciar
+def test_carregar_catalogo_do_json(tmp_path):
+    arquivo = tmp_path / "catalogo.json"
+    c.post("/servicos", json={"id": 990, "titulo": "Castração de pets", "categoria": "Saúde",
+                              "descricao": "Mutirão gratuito", "publico_alvo": "Tutores", "canal": "CCZ"})
+    arquivo.write_text(c.get("/servicos/exportar").text, encoding="utf-8")
+    rota_servicos.carregar_exemplos()
+    assert c.get("/servicos/990").status_code == 404
+    assert rota_servicos.carregar_catalogo(arquivo)
+    assert c.get("/servicos/990").json()["titulo"] == "Castração de pets"
+
+
+@pytest.mark.parametrize("conteudo", [None, "isto não é json", '{"servicos": [{"id": 1}]}'])
+def test_catalogo_ausente_ou_invalido_nao_muda_nada(tmp_path, conteudo):
+    arquivo = tmp_path / "catalogo.json"
+    if conteudo is not None:
+        arquivo.write_text(conteudo, encoding="utf-8")
+    antes = c.get("/servicos/exportar").json()
+    assert rota_servicos.carregar_catalogo(arquivo) is False
+    assert c.get("/servicos/exportar").json() == antes

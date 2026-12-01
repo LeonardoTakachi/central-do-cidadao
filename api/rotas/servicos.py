@@ -3,9 +3,10 @@
 
 Os registros ficam na ListaEncadeada do trabalho (não em lista nativa do Python).
 A pesquisa e a ordenação usam os algoritmos implementados à mão (pesquisa linear e Merge Sort).
-O cadastro fica em memória: reiniciar a API volta para os 8 exemplos fictícios.
 Toda alteração (POST, PUT, DELETE) grava o catálogo em dados/catalogo_servicos.json,
 gerado a partir da lista encadeada; GET /servicos/exportar devolve o mesmo conteúdo.
+Ao iniciar, a API carrega esse JSON na lista encadeada (se existir e for válido); senão,
+os 8 exemplos fictícios. Assim o cadastro feito no painel continua depois de reiniciar.
 """
 import json
 import os
@@ -36,7 +37,19 @@ def carregar_exemplos():
             LISTA.inserir_no_fim(s)
 
 
-carregar_exemplos()
+def carregar_catalogo(arquivo: Path) -> bool:
+    """Carrega o catálogo JSON na lista encadeada. Arquivo ausente ou inválido: False (nada muda)."""
+    try:
+        dados = json.loads(arquivo.read_text(encoding="utf-8"))
+        servicos = [Servico(s["id"], s["titulo"], s["categoria"], s["descricao"], s["publico_alvo"],
+                            s["canal"], s.get("horario", "")) for s in dados["servicos"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    with TRAVA:
+        LISTA.limpar()
+        for s in servicos:
+            LISTA.inserir_no_fim(s)  # ID repetido no arquivo: o primeiro fica
+    return True
 
 
 def _dict(s: Servico) -> dict:
@@ -46,6 +59,9 @@ def _dict(s: Servico) -> dict:
 
 # Os testes apontam esta variável para uma pasta temporária (não sujam o repositório).
 ARQUIVO_CATALOGO = Path(__file__).resolve().parents[2] / "dados" / "catalogo_servicos.json"
+
+if not carregar_catalogo(ARQUIVO_CATALOGO):
+    carregar_exemplos()
 
 
 def _catalogo() -> dict:
