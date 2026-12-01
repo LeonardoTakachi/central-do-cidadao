@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-os.environ.pop("GROQ_API_KEY", None)   # agente em modo offline
-os.environ.pop("VAGAS_TOKEN", None)
+os.environ["GROQ_API_KEY"] = ""  # vazio: o .env da raiz não sobrescreve, e o agente fica offline   # agente em modo offline
+os.environ["VAGAS_TOKEN"] = ""
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from fastapi.testclient import TestClient  # noqa: E402
@@ -400,3 +400,25 @@ def test_indicadores_agente_le_o_placar_do_juiz(tmp_path, monkeypatch):
     assert r["novas"] == {"corretos": 1, "total": 1}
     arquivo.write_text("id,veredito\n1,correto\n", encoding="utf-8")  # rodada pela metade
     assert c.get("/indicadores/agente").json()["disponivel"] is False
+
+
+
+# ---------------------------------------------------------------- .env carregado ao iniciar
+def test_testes_rodam_offline_mesmo_com_env_na_raiz():
+    assert c.get("/").json()["agente"].startswith("modo offline")
+
+
+def test_carregar_env_le_o_arquivo_sem_sobrescrever(tmp_path, monkeypatch):
+    import main
+    arquivo = tmp_path / ".env"
+    arquivo.write_text("CENTRAL_TESTE_A=do_arquivo\nCENTRAL_TESTE_B=do_arquivo\n", encoding="utf-8")
+    monkeypatch.delenv("CENTRAL_TESTE_A", raising=False)
+    monkeypatch.setenv("CENTRAL_TESTE_B", "do_terminal")
+    assert main.carregar_env(arquivo) is True
+    assert os.environ["CENTRAL_TESTE_A"] == "do_arquivo" and os.environ["CENTRAL_TESTE_B"] == "do_terminal"
+    monkeypatch.delenv("CENTRAL_TESTE_A")
+
+
+def test_sem_env_segue_como_hoje(tmp_path):
+    import main
+    assert main.carregar_env(tmp_path / "nao_existe.env") is False

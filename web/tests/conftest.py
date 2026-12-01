@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-os.environ.pop("GROQ_API_KEY", None)
-os.environ.pop("VAGAS_TOKEN", None)
+os.environ["GROQ_API_KEY"] = ""  # vazio: o .env da raiz não sobrescreve, e o agente fica offline
+os.environ["VAGAS_TOKEN"] = ""
 WEB = Path(__file__).resolve().parents[1]
 RAIZ = WEB.parent
 for pasta in (WEB, RAIZ / "api"):

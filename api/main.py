@@ -7,14 +7,32 @@ existem nas pastas dos trabalhos; a lógica continua lá.
 Rodar (dentro da pasta api/):
     uvicorn main:app --reload
 Documentação interativa: http://127.0.0.1:8000/docs
+
+Ao iniciar, a API carrega o arquivo .env da raiz do projeto (GROQ_API_KEY, VAGAS_TOKEN...).
+Sem .env, ou sem a chave, o agente responde no modo offline, como antes. Variável já definida
+no terminal tem prioridade sobre o .env.
 """
 import logging
+from pathlib import Path
 
-from fastapi import FastAPI, Request
+from dotenv import load_dotenv
+
+ARQUIVO_ENV = Path(__file__).resolve().parent.parent / ".env"
+
+
+def carregar_env(arquivo: Path = ARQUIVO_ENV) -> bool:
+    """Carrega o .env sem sobrescrever o que já está no ambiente. Devolve se o arquivo existia."""
+    return load_dotenv(arquivo, override=False) if arquivo.is_file() else False
+
+
+carregar_env()  # antes de importar as rotas: o agente lê a GROQ_API_KEY ao ser importado
+
+from fastapi import FastAPI, Request  # noqa: E402
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-import modulos  # noqa: F401
+import modulos  # noqa: F401,E402  (põe as pastas dos trabalhos no caminho)
+import agente as modulo_agente  # noqa: E402
 from rotas import atendimentos, buscar, energia, frota, indicadores, perguntar, regras, servicos, vagas
 
 log = logging.getLogger("central")
@@ -37,6 +55,7 @@ for modulo in (perguntar, buscar, servicos, regras, energia, frota, vagas, indic
 def inicio():
     """Saúde da API e lista das rotas."""
     return {"servico": "Central do Cidadão Inteligente", "status": "ok", "documentacao": "/docs",
+            "agente": "com IA (Groq)" if modulo_agente.LLM is not None else "modo offline (sem GROQ_API_KEY)",
             "rotas": sorted(p for p in app.openapi()["paths"] if p != "/")}
 
 

@@ -39,6 +39,14 @@ python rodar_testes.py                                  # testes de todas as pas
 
 ### Totem e painel
 
+Para o agente usar a IA, crie um arquivo `.env` na raiz do projeto (ele fica fora do git):
+
+```
+GROQ_API_KEY=sua_chave
+```
+
+A API lê esse arquivo sozinha ao iniciar. Sem `.env`, ou sem a chave, o agente responde no modo offline (só com as fichas, sem inventar). Para conferir, abra http://127.0.0.1:8000: o campo `agente` diz "com IA (Groq)" ou "modo offline".
+
 Precisa de dois terminais (o totem e o painel só falam com a API):
 
 ```bash
@@ -47,7 +55,7 @@ streamlit run web/totem.py          # terminal 2: totem do cidadão
 streamlit run web/painel.py         # (ou) painel do gestor
 ```
 
-Para a API ficar em outro endereço, defina `API_URL` antes do `streamlit run`. Com `GROQ_API_KEY`, o agente usa a IA; sem ela, responde no modo offline. Os atendimentos avaliados no totem ficam em `dados/central.sqlite3` (fora do git) e aparecem no painel.
+Para a API ficar em outro endereço, defina `API_URL` antes do `streamlit run`. Os atendimentos avaliados no totem ficam em `dados/central.sqlite3` (fora do git) e aparecem no painel.
 
 | Totem: Documentos | Totem: Vagas ao vivo | Totem: Energia |
 |---|---|---|
