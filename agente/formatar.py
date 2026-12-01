@@ -1,9 +1,15 @@
 """
-formatar.py - Fase 2: modo sem LLM das ferramentas.
+formatar.py - Fase 2: respostas das ferramentas montadas por código.
 
-Para cada domínio do roteador: tira os argumentos do texto (regex, sem IA), chama a
-ferramenta e monta a resposta em português simples, sempre com a fonte. Se faltar um
-argumento, pede só ele (ex.: a idade, nunca a data de nascimento).
+Toda resposta de ferramenta tem 3 partes:
+- abertura: uma frase curta, sem números. No modo sem IA é escrita aqui; no modo com IA, o LLM
+  escreve só esta frase (ferramenta_llm.py) e nunca reescreve números;
+- bloco: todos os campos principais do resultado, formatados em pt-BR (R$ 45,00, 6,1 anos);
+- rodapé: a fonte e, no voto, os itens da FC-03 sem idade.
+O bloco e o rodapé são os mesmos nos dois modos.
+
+Modo sem IA: tira os argumentos do texto (regex, sem IA), chama a ferramenta e usa a abertura
+daqui. Se faltar um argumento, pede só ele (ex.: a idade, nunca a data de nascimento).
 
 O texto recebido é o texto_seguro: dados pessoais já foram ocultados pelo proteger.
 """
@@ -39,8 +45,18 @@ def data_br(valor: str) -> str:
     return f"{achou.group(3)}/{achou.group(2)}/{achou.group(1)}" if achou else valor
 
 
-def _reais(valor) -> str:
-    return f"R$ {valor:,.0f}".replace(",", ".")
+def reais(valor) -> str:
+    """45 -> 'R$ 45,00'; 2300 -> 'R$ 2.300,00'."""
+    return "R$ " + f"{float(valor):,.2f}".replace(",", "#").replace(".", ",").replace("#", ".")
+
+
+def numero_br(valor) -> str:
+    """6.1 -> '6,1'; 8.0 -> '8'; 44 -> '44'."""
+    return f"{float(valor):g}".replace(".", ",")
+
+
+def _plural(n: int, um: str, varios: str) -> str:
+    return f"{n} {um if n == 1 else varios}"
 
 
 # ---------------------------------------------------------------- argumentos
@@ -64,7 +80,19 @@ def extrair_energia(texto: str):
     return minutos, pessoas
 
 
-# ---------------------------------------------------------------- domínios
+# ---------------------------------------------------------------- partes da resposta
+def partes(origem: str, abertura: str = "", bloco: str = "", rodape: str = "", fichas=None) -> dict:
+    return {"abertura": abertura, "bloco": bloco, "rodape": rodape, "fichas": fichas or [], "origem": origem}
+
+
+def montar(p: dict, frase: str = None) -> str:
+    """Junta abertura (ou a frase do LLM), bloco e rodapé. "Sim."/"Não." ficam na linha do bloco."""
+    abertura = p["abertura"] if frase is None else frase
+    if abertura in ("Sim.", "Não.") and p["bloco"]:
+        return "\n\n".join(x for x in (f"{abertura} {p['bloco']}", p["rodape"]) if x)
+    return "\n\n".join(x for x in (abertura, p["bloco"], p["rodape"]) if x)
+
+
 # Regra geral, da mesma lógica do regras/voto.py (Constituição, art. 14). Um teste confere
 # esta frase contra o módulo nas idades-limite, para nunca divergir dele.
 REGRA_GERAL_VOTO = ("Pela Constituição, o voto é obrigatório dos 18 aos 70 anos para quem é alfabetizado, "
@@ -90,76 +118,123 @@ def linhas_fc03_sem_idade() -> list:
     return linhas
 
 
-def _voto(texto: str):
-    idade = extrair_idade(texto)
-    if idade is None:
-        return "Para dizer se o seu voto é obrigatório, preciso só da sua idade. Qual é? Escreva só o número (ex.: 17).", [], "Constituição Federal (real)"
-    r = f.situacao_voto(idade, extrair_alfabetizado(texto))
-    if not r["ok"]:
-        return r["erro"] + " Escreva só a idade em anos (ex.: 17).", [], r["origem"]
-    abertura = abertura_voto(texto, r["codigo"])  # depende da pergunta: "é obrigatório?" x "posso votar?"
-    partes = [f"{abertura} Com {idade} anos: {r['titulo'].lower()}. {r['texto']}".strip(),
-              REGRA_GERAL_VOTO, f"Fonte: {r['fonte']}."]
-    fichas = []
+def partes_voto(r: dict, texto: str) -> dict:
+    bloco = f"Com {r['idade']} anos: {r['titulo'].lower()}. {r['texto']}".strip() + "\n\n" + REGRA_GERAL_VOTO
+    rodape, fichas = f"Fonte: {r['fonte']} (real).", []
     if "FC-03" in buscar_fichas(texto):  # sobre o título: só o que a Constituição não cobre
         extras = linhas_fc03_sem_idade()
         if extras:
-            partes.append("Sobre o título de eleitor, na ficha da Central (Aurora, fictícia, "
-                          f"FC-03, verificada em {BASE['FC-03']['verificado_em']}):\n- " + "\n- ".join(extras))
+            rodape += ("\n\nSobre o título de eleitor, na ficha da Central (Aurora, fictícia, "
+                       f"FC-03, verificada em {BASE['FC-03']['verificado_em']}):\n- " + "\n- ".join(extras))
             fichas = ["FC-03"]
-    return "\n\n".join(partes), fichas, r["origem"]
+    abertura = abertura_voto(texto, r["codigo"])  # "Sim."/"Não." conforme "é obrigatório?" x "posso votar?"
+    return partes(r["origem"], abertura, bloco, rodape, fichas)
 
 
-def _energia(texto: str):
+def partes_energia(r: dict, texto: str) -> dict:
+    i1, i2 = r["b_investimento"]
+    p1, p2 = r["b_payback_anos"]
+    bloco = (
+        f"- Hoje (banho de {numero_br(r['minutos'])} minutos, {_plural(r['pessoas'], 'pessoa', 'pessoas')}): "
+        f"cerca de {numero_br(r['kwh_mes_atual'])} kWh e {reais(r['reais_mes_atual'])} por mês.\n"
+        f"- Banho de {numero_br(r['a_minutos'])} minutos: economia de {reais(r['a_economia_reais_mes'])} "
+        f"por mês ({r['a_economia_pct']}%).\n"
+        f"- Aquecedor solar: economia de {reais(r['b_economia_reais_mes'])} por mês ({r['b_economia_pct']}%), "
+        f"investimento de {reais(i1)} a {reais(i2)} e retorno em {numero_br(p1)} a {numero_br(p2)} anos.")
+    rodape = ("Fonte: simulação com premissas de São Paulo (Enel SP); não é conta real. "
+              "Confira a Tarifa Social de Energia Elétrica com a sua distribuidora.")
+    return partes(r["origem"], "Simulação do gasto com o chuveiro elétrico:", bloco, rodape)
+
+
+def partes_vagas(r: dict, texto: str) -> dict:
+    if r["sem_dados"]:
+        return partes(r["origem"], "Ainda não recebemos dados dos sensores do estacionamento. "
+                                   "Tente de novo em instantes.")
+    pcd = "livre" if r["pcd_livre"] else "ocupada"
+    if "pcd" in normalizar(texto):
+        abertura = f"A vaga PCD está {pcd}."
+    elif r["lotado"]:
+        abertura = "O estacionamento está lotado."
+    else:
+        abertura = "Há vaga livre no estacionamento."
+    bloco = (f"- Vagas livres: {r['livres']} de {r['total']}" + (" (LOTADO!)" if r["lotado"] else "") + ".\n"
+             f"- Vaga PCD: {pcd}.")
+    return partes(r["origem"], abertura, bloco, "Fonte: sensores do estacionamento da Central (último envio).")
+
+
+def partes_consumidor(r: dict, texto: str) -> dict:
+    if not r["encontrou"]:
+        return partes(r["origem"], "Não encontrei uma orientação para essa dúvida de consumidor. "
+                                   "Temas que eu conheço: " + ", ".join(r["categorias"]) + ".")
+    blocos = [f"{r['titulo']}\n\n{r['resposta']}"]
+    if r.get("documentos"):
+        blocos.append("O que ter em mãos: " + "; ".join(r["documentos"]) + ".")
+    if r.get("onde"):
+        blocos.append("Onde: " + r["onde"])
+    rodape = f"Fonte: {r['fonte']} (verificado em {data_br(r['verificado_em'])})."
+    return partes(r["origem"], "", "\n\n".join(blocos), rodape)
+
+
+def partes_servicos(r: dict, texto: str) -> dict:
+    if r.get("nao_achou"):
+        abertura = "Não achei esse serviço no cadastro. Alguns serviços da Central:"
+    elif r["termo"]:
+        abertura = "Encontrei no cadastro de serviços da Central:"
+    else:
+        abertura = "Serviços da Central:"
+    bloco = "\n".join(f"- {s['titulo']} ({s['categoria']}): {s['descricao']} Onde: {s['canal']}."
+                      + (f" Horário: {s['horario']}." if s["horario"] else "") for s in r["servicos"])
+    return partes(r["origem"], abertura, bloco, "Fonte: cadastro de serviços da Central (fictício).")
+
+
+def partes_transporte(r: dict, texto: str) -> dict:
+    def linha(valores):
+        return ", ".join(f"{reg} {v}" for reg, v in zip(r["regioes"], valores))
+    bloco = (f"- Total: {r['total']} ônibus.\n- Hoje: {linha(r['atual'])}.\n"
+             f"- Pela demanda: {linha(r['necessario'])}.\n- Proposta de redistribuição: {linha(r['proposta'])}.")
+    abertura = "Não tenho linhas nem horários de ônibus. Tenho a distribuição da frota por região:"
+    return partes(r["origem"], abertura, bloco, "Fonte: simulação com dados hipotéticos do enunciado.")
+
+
+PARTES = {"voto": partes_voto, "energia": partes_energia, "vagas": partes_vagas,
+          "consumidor": partes_consumidor, "servicos": partes_servicos, "transporte": partes_transporte}
+
+
+# ---------------------------------------------------------------- modo sem IA: argumentos do texto
+def _voto(texto: str) -> dict:
+    origem = "Constituição Federal (real)"
+    idade = extrair_idade(texto)
+    if idade is None:
+        return partes(origem, "Para dizer se o seu voto é obrigatório, preciso só da sua idade. "
+                              "Qual é? Escreva só o número (ex.: 17).")
+    r = f.situacao_voto(idade, extrair_alfabetizado(texto))
+    if not r["ok"]:
+        return partes(r["origem"], r["erro"] + " Escreva só a idade em anos (ex.: 17).")
+    return partes_voto(r, texto)
+
+
+def _energia(texto: str) -> dict:
+    origem = "simulação (premissas Enel SP)"
     minutos, pessoas = extrair_energia(texto)
     falta = [n for n, v in (("quantos minutos dura o banho", minutos), ("quantas pessoas moram na casa", pessoas)) if v is None]
     if falta:
-        return ("Para calcular o gasto do chuveiro, me diga " + " e ".join(falta)
-                + ". Exemplo: \"banho de 10 minutos, somos 3\"."), [], "simulação (premissas Enel SP)"
+        return partes(origem, "Para calcular o gasto do chuveiro, me diga " + " e ".join(falta)
+                      + ". Você pode escrever, por exemplo: \"banho de 10 minutos, somos 3\".")
     r = f.simular_energia(minutos, pessoas)
     if not r["ok"]:
-        return r["erro"], [], r["origem"]
-    i1, i2 = r["b_investimento"]
-    p1, p2 = r["b_payback_anos"]
-    texto_resposta = (
-        f"Com banho de {minutos:g} minutos para {pessoas} pessoa(s), o chuveiro gasta cerca de "
-        f"{r['kwh_mes_atual']} kWh e {_reais(r['reais_mes_atual'])} por mês.\n\n"
-        f"- Banho de {r['a_minutos']:g} minutos: economia de {_reais(r['a_economia_reais_mes'])} por mês "
-        f"({r['a_economia_pct']}%).\n"
-        f"- Aquecedor solar: economia de {_reais(r['b_economia_reais_mes'])} por mês ({r['b_economia_pct']}%), "
-        f"investimento de {_reais(i1)} a {_reais(i2)}, retorno em {p1:g} a {p2:g} anos.\n\n"
-        "Fonte: simulação com premissas de São Paulo (Enel SP); não é conta real. "
-        "Confira a Tarifa Social de Energia Elétrica com a sua distribuidora.")
-    return texto_resposta, [], r["origem"]
+        return partes(r["origem"], r["erro"])
+    return partes_energia(r, texto)
 
 
-def _vagas(texto: str):
-    r = f.consultar_vagas()
-    if r["sem_dados"]:
-        return "Ainda não recebemos dados dos sensores do estacionamento. Tente de novo em instantes.", [], r["origem"]
-    pcd = "A vaga PCD está livre." if r["pcd_livre"] else "A vaga PCD está ocupada."
-    if r["lotado"]:
-        geral = "LOTADO! Nenhuma vaga livre no momento."
-    else:
-        geral = f"Há {r['livres']} vaga(s) livre(s) de {r['total']}."
-    ordem = [pcd, geral] if "pcd" in normalizar(texto) else [geral, pcd]
-    return " ".join(ordem) + "\n\nFonte: sensores do estacionamento da Central (último envio).", [], r["origem"]
+def _vagas(texto: str) -> dict:
+    return partes_vagas(f.consultar_vagas(), texto)
 
 
-def _consumidor(texto: str):
+def _consumidor(texto: str) -> dict:
     r = f.buscar_consumidor(texto)
     if not r["ok"]:
-        return r["erro"], [], r["origem"]
-    if not r["encontrou"]:
-        return ("Não encontrei uma orientação para essa dúvida de consumidor. Temas que eu conheço: "
-                + ", ".join(r["categorias"]) + "."), [], r["origem"]
-    partes = [f"{r['titulo']}\n\n{r['resposta']}"]
-    if r.get("documentos"):
-        partes.append("O que ter em mãos: " + "; ".join(r["documentos"]) + ".")
-    if r.get("onde"):
-        partes.append("Onde: " + r["onde"])
-    partes.append(f"Fonte: {r['fonte']} (verificado em {data_br(r['verificado_em'])}).")
-    return "\n\n".join(partes), [], r["origem"]
+        return partes(r["origem"], r["erro"])
+    return partes_consumidor(r, texto)
 
 
 PALAVRAS_GENERICAS = set(normalizar(
@@ -167,7 +242,7 @@ PALAVRAS_GENERICAS = set(normalizar(
     "tem algum alguma sobre para cidade bairro oferece oferecem").split())
 
 
-def _servicos(texto: str):
+def _servicos(texto: str) -> dict:
     termos = [p for p in normalizar(texto).split() if len(p) >= 4 and p not in PALAVRAS_GENERICAS]
     achados = {}
     for termo in termos:
@@ -175,23 +250,16 @@ def _servicos(texto: str):
             achados.setdefault(s["id"], s)
     if achados:
         lista = list(achados.values())[:5]
-        cabeca = "Encontrei no cadastro de serviços da Central:"
+        r = {"ok": True, "origem": "cadastro de serviços da Central (fictício)", "termo": " ".join(termos),
+             "total": len(achados), "servicos": lista}
     else:
-        lista = f.listar_servicos("")["servicos"]
-        cabeca = "Não achei esse serviço no cadastro. Alguns serviços da Central:" if termos else "Serviços da Central:"
-    linhas = [f"- {s['titulo']} ({s['categoria']}): {s['descricao']} Onde: {s['canal']}."
-              + (f" Horário: {s['horario']}." if s["horario"] else "") for s in lista]
-    return cabeca + "\n" + "\n".join(linhas) + "\n\nFonte: cadastro de serviços da Central (fictício).", [], "cadastro de serviços da Central (fictício)"
+        r = {**f.listar_servicos(""), "nao_achou": bool(termos)}
+    f.ULTIMO_RESULTADO.set(r)  # várias buscas: o juiz vê o que foi mostrado
+    return partes_servicos(r, texto)
 
 
-def _transporte(texto: str):
-    r = f.resumo_frota()
-    def linha(valores):
-        return ", ".join(f"{reg} {v}" for reg, v in zip(r["regioes"], valores))
-    return ("Não tenho linhas nem horários de ônibus. Tenho a distribuição da frota por região "
-            f"({r['total']} ônibus):\n\n- Hoje: {linha(r['atual'])}.\n- Pela demanda: {linha(r['necessario'])}.\n"
-            f"- Proposta de redistribuição: {linha(r['proposta'])}.\n\n"
-            "Fonte: simulação com dados hipotéticos do enunciado."), [], r["origem"]
+def _transporte(texto: str) -> dict:
+    return partes_transporte(f.resumo_frota(), texto)
 
 
 DOMINIOS_COM_FERRAMENTA = {"voto": _voto, "energia": _energia, "vagas": _vagas,
@@ -201,7 +269,7 @@ DOMINIOS_COM_FERRAMENTA = {"voto": _voto, "energia": _energia, "vagas": _vagas,
 def responder_com_ferramenta(dominio: str, texto: str) -> dict:
     """{"resposta", "fichas", "origem", "dados_ferramenta"} para um domínio com ferramenta, sem LLM."""
     f.ULTIMO_RESULTADO.set(None)
-    resposta, fichas, origem = DOMINIOS_COM_FERRAMENTA[dominio](texto)
+    p = DOMINIOS_COM_FERRAMENTA[dominio](texto)
     dados = f.ULTIMO_RESULTADO.get()
-    return {"resposta": resposta, "fichas": fichas, "origem": origem,
+    return {"resposta": montar(p), "fichas": p["fichas"], "origem": p["origem"],
             "dados_ferramenta": json.dumps(dados, ensure_ascii=False) if dados else ""}

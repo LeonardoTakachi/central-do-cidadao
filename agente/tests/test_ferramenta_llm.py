@@ -51,22 +51,23 @@ def usar(monkeypatch, *roteiro):
 # ---------------------------------------------------------------- caminho feliz
 def test_voto_com_llm_so_a_ferramenta_do_dominio(monkeypatch):
     llm = usar(monkeypatch, chamada("situacao_voto", idade=17),
-               AIMessage(content="Não. Com 17 anos o voto é facultativo. Fonte: Constituição Federal (consultada em 13/11/2026)."))
+               AIMessage(content="Não. Para a sua idade, o voto é facultativo."))
     r = agente.responder("Votar é obrigatório para quem tem 17 anos?")
     assert r["modo"] == "llm" and r["fichas"] == ["FC-03"] and r["plano_b"] == ""
     assert llm.ferramentas == [["situacao_voto"], ["situacao_voto"]]  # só a do domínio
     assert llm.opcoes[1] == {"tool_choice": "none"}                    # 2ª chamada não usa ferramenta
-    resultado = llm.mensagens[1][-1].content                          # o que o LLM recebeu da ferramenta
-    assert "facultativo" in resultado and "150 dias" in resultado
-    assert "18 a 69" not in resultado                                  # um só critério de idade
+    resultado = llm.mensagens[1][-1].content                          # o bloco que o LLM vê
+    assert "facultativo" in resultado and "18 a 69" not in resultado  # um só critério de idade
+    assert "150 dias" in r["resposta"] and "18 a 69" not in r["resposta"]
     assert "13/11/2026" in r["resposta"]                               # data real não é trocada no revisar
 
 
 def test_energia_com_llm(monkeypatch):
     usar(monkeypatch, chamada("simular_energia", minutos=10, pessoas=3),
-         AIMessage(content="Cerca de R$ 84 por mês. Fonte: simulação (premissas Enel SP)."))
+         AIMessage(content="Veja quanto o chuveiro gasta na sua casa."))
     r = agente.responder("banho de 10 minutos, somos 3")
-    assert r["modo"] == "llm" and "R$ 84" in r["resposta"]
+    assert r["modo"] == "llm" and r["resposta"].startswith("Veja quanto o chuveiro gasta na sua casa.")
+    assert "kWh" in r["resposta"] and "Aquecedor solar" in r["resposta"]
 
 
 # ---------------------------------------------------------------- plano B
@@ -115,9 +116,9 @@ def test_ferramenta_nao_executa_quando_ha_duas_chamadas(monkeypatch):
 # ---------------------------------------------------------------- rodapé por código
 def test_fonte_escrita_pelo_llm_e_trocada_pela_da_ferramenta(monkeypatch):
     usar(monkeypatch, chamada("simular_energia", minutos=10, pessoas=3),
-         AIMessage(content="Cerca de R$ 84 por mês.\n\nFonte: simulação (premissas Enel SP) – real."))
+         AIMessage(content="Veja a simulação.\n\nFonte: simulação (premissas Enel SP) – real."))
     t = agente.responder("banho de 10 minutos, somos 3")["resposta"]
-    assert "– real" not in t and t.count("Fonte:") == 1 and "Fonte: simulação (premissas Enel SP)." in t
+    assert "– real" not in t and t.count("Fonte:") == 1 and "Fonte: simulação com premissas de São Paulo" in t
 
 
 def test_voto_com_llm_seco_ganha_regra_geral_e_fc03_por_codigo(monkeypatch):
@@ -125,3 +126,37 @@ def test_voto_com_llm_seco_ganha_regra_geral_e_fc03_por_codigo(monkeypatch):
     t = agente.responder("Tenho 70 anos, meu voto é obrigatório?")["resposta"]
     assert t.startswith("Sim.") and "dos 18 aos 70 anos" in t and "150 dias" in t and "FC-03" in t
     assert "18 a 69" not in t
+
+
+# ---------------------------------------------------------------- bloco por código, frase do LLM
+from formatar import responder_com_ferramenta  # noqa: E402
+
+
+def _depois_da_abertura(texto):
+    return texto.split("\n\nAviso:")[0].split("\n\n", 1)[1]
+
+
+@pytest.mark.parametrize("dominio,pergunta,roteiro", [
+    ("energia", "banho de 8 minutos, somos 2", [chamada("simular_energia", minutos=8, pessoas=2)]),
+    ("vagas", "o estacionamento está lotado?", [chamada("consultar_vagas")]),
+    ("transporte", "como está a frota de ônibus?", [chamada("resumo_frota")]),
+])
+def test_bloco_e_rodape_iguais_nos_dois_modos(monkeypatch, dominio, pergunta, roteiro):
+    monkeypatch.setitem(f.FONTES, "vagas", lambda: [False, True, False])
+    usar(monkeypatch, *roteiro, AIMessage(content="Veja o que encontrei."))
+    com_ia = agente.responder(pergunta)
+    assert com_ia["modo"] == "llm" and com_ia["resposta"].startswith("Veja o que encontrei.")
+    sem_ia = responder_com_ferramenta(dominio, pergunta)["resposta"]
+    assert _depois_da_abertura(com_ia["resposta"]) == sem_ia.split("\n\n", 1)[1]
+
+
+@pytest.mark.parametrize("frase,motivo", [
+    ("Vocês gastam R$ 45.00 por mês.", "frase do LLM com número"),
+    ("Há 2 vagas livres.", "frase do LLM com número"),
+    ("Veja. " * 60, "frase do LLM longa demais"),
+])
+def test_frase_do_llm_nao_pode_ter_numero_nem_ser_longa(monkeypatch, frase, motivo):
+    usar(monkeypatch, chamada("simular_energia", minutos=8, pessoas=2), AIMessage(content=frase))
+    r = agente.responder("banho de 8 minutos, somos 2")
+    assert r["modo"] == "regras" and motivo in r["plano_b"] and "45.00" not in r["resposta"]
+    assert "R$ 45,00" in r["resposta"]  # o modo sem IA mostra os mesmos dados

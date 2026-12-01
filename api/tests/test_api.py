@@ -228,7 +228,7 @@ def test_perguntar_vagas_le_o_ultimo_envio_dos_sensores():
     assert "Ainda não recebemos" in c.post("/perguntar", json={"mensagem": "tem vaga PCD?"}).json()["resposta"]
     c.post("/vagas", json={"ocupadas": [False, True, True]})
     r = c.post("/perguntar", json={"mensagem": "tem vaga PCD?"}).json()
-    assert r["modo"] == "regras" and "A vaga PCD está ocupada" in r["resposta"] and "1 vaga(s) livre(s)" in r["resposta"]
+    assert r["modo"] == "regras" and "A vaga PCD está ocupada" in r["resposta"] and "Vagas livres: 1 de 3." in r["resposta"]
 
 
 def test_perguntar_servicos_le_o_cadastro_da_api():

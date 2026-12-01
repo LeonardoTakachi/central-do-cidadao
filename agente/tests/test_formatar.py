@@ -68,7 +68,7 @@ def test_vagas_sem_dados_e_com_dados(monkeypatch):
     assert "Ainda não recebemos" in _texto(responder("Tem vaga no estacionamento?"))
     monkeypatch.setitem(f.FONTES, "vagas", lambda: [False, False, True])
     t = _texto(responder("Tem vaga PCD livre?"))
-    assert t.startswith("A vaga PCD está ocupada.") and "2 vaga(s) livre(s)" in t
+    assert t.startswith("A vaga PCD está ocupada.") and "Vagas livres: 2 de 3." in t
     monkeypatch.setitem(f.FONTES, "vagas", lambda: [True, True, True])
     assert "LOTADO!" in _texto(responder("tem vaga?"))
 
@@ -141,3 +141,23 @@ def test_regra_geral_do_texto_bate_com_o_modulo(idade, alfabetizado, codigo):
 ])
 def test_origem_em_toda_resposta(pergunta, origem):
     assert responder(pergunta)["origem"] == origem
+
+
+# ---------------------------------------------------------------- formato pt-BR e pedido de argumento
+def test_energia_todos_os_campos_em_pt_br():
+    t = _texto(responder("Banho de 8 minutos, somos 2. Quanto gastamos por mês com o chuveiro?"))
+    for trecho in ("44 kWh", "R$ 45,00 por mês", "R$ 22,00 por mês (48%)", "R$ 31,00 por mês (70%)",
+                   "R$ 2.300,00 a R$ 4.300,00", "6,1 a 11,4 anos", "2 pessoas", "não é conta real"):
+        assert trecho in t, trecho
+    assert "45.00" not in t and "6.1" not in t
+
+
+def test_pedido_de_argumento_traz_exemplo_de_pergunta():
+    t = _texto(responder("Minha conta de luz veio alta. Quanto eu economizo com aquecedor solar?"))
+    assert 'Você pode escrever, por exemplo: "banho de 10 minutos, somos 3".' in t
+
+
+def test_reais_e_numero_br():
+    from formatar import numero_br, reais
+    assert reais(45) == "R$ 45,00" and reais(2300) == "R$ 2.300,00" and reais(1234.5) == "R$ 1.234,50"
+    assert numero_br(6.1) == "6,1" and numero_br(8.0) == "8" and numero_br(44) == "44"
