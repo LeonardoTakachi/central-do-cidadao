@@ -82,6 +82,7 @@ class Estado(TypedDict, total=False):
     fichas: list
     resposta: str
     modo: str
+    dados_ferramenta: str  # resultado da ferramenta em JSON (fonte de verdade do juiz)
     auditoria: dict      # o que o auditor completou ou removeu (Fase 2)
     datas_validas: list  # datas reais vindas da ferramenta (o revisar não troca)
     plano_b: str   # por que o modo com IA não respondeu (argumento inválido etc.)
@@ -339,7 +340,8 @@ def responder(mensagem: str) -> dict:
             "dominio": final.get("rota", {}).get("dominio", ""),
             "opcoes": final.get("rota", {}).get("opcoes", []),
             "plano_b": final.get("plano_b", ""),
-            "auditoria": final.get("auditoria", {})}
+            "auditoria": final.get("auditoria", {}),
+            "dados_ferramenta": final.get("dados_ferramenta", "")}
 
 
 def main():

@@ -7,6 +7,7 @@ argumento, pede só ele (ex.: a idade, nunca a data de nascimento).
 
 O texto recebido é o texto_seguro: dados pessoais já foram ocultados pelo proteger.
 """
+import json
 import re
 
 import ferramentas as f
@@ -198,6 +199,9 @@ DOMINIOS_COM_FERRAMENTA = {"voto": _voto, "energia": _energia, "vagas": _vagas,
 
 
 def responder_com_ferramenta(dominio: str, texto: str) -> dict:
-    """{"resposta", "fichas", "origem"} para um domínio com ferramenta, sem LLM."""
+    """{"resposta", "fichas", "origem", "dados_ferramenta"} para um domínio com ferramenta, sem LLM."""
+    f.ULTIMO_RESULTADO.set(None)
     resposta, fichas, origem = DOMINIOS_COM_FERRAMENTA[dominio](texto)
-    return {"resposta": resposta, "fichas": fichas, "origem": origem}
+    dados = f.ULTIMO_RESULTADO.get()
+    return {"resposta": resposta, "fichas": fichas, "origem": origem,
+            "dados_ferramenta": json.dumps(dados, ensure_ascii=False) if dados else ""}

@@ -10,6 +10,8 @@ fontes são registráveis (registrar_fonte): sozinho, o agente diz "sem dados" n
 o catálogo de dados/catalogo_servicos.json (ou os 8 exemplos); dentro da API, ela registra
 funções que leem o estado dela.
 """
+import contextvars
+import functools
 import json
 import sys
 from pathlib import Path
@@ -54,6 +56,29 @@ def _servicos_sem_api() -> ListaEncadeada:
 FONTES = {"vagas": _vagas_sem_api, "servicos": _servicos_sem_api}
 
 
+# Leitura fixa dos sensores usada SÓ na avaliação (juiz e pré-teste): vaga 1 livre,
+# vaga 2 ocupada, vaga 3 (PCD) livre. Sem ela, as perguntas de vaga dariam sempre "sem dados".
+CENARIO_AVALIACAO_VAGAS = [False, True, False]
+
+
+def usar_cenario_de_avaliacao() -> None:
+    registrar_fonte("vagas", lambda: list(CENARIO_AVALIACAO_VAGAS))
+
+
+# Último resultado de ferramenta, por contexto (seguro com requisições simultâneas na API).
+# O agente o devolve em "dados_ferramenta": é a fonte de verdade do juiz nas respostas de ferramenta.
+ULTIMO_RESULTADO = contextvars.ContextVar("ultimo_resultado", default=None)
+
+
+def _registra_resultado(funcao):
+    @functools.wraps(funcao)
+    def envolvida(*args, **kwargs):
+        resultado = funcao(*args, **kwargs)
+        ULTIMO_RESULTADO.set(resultado)
+        return resultado
+    return envolvida
+
+
 def registrar_fonte(nome: str, funcao) -> None:
     """A API registra: "vagas" -> lista de 3 bools ou None; "servicos" -> ListaEncadeada."""
     if nome not in FONTES:
@@ -66,6 +91,7 @@ def _erro(mensagem: str, origem: str) -> dict:
 
 
 # ---------------------------------------------------------------- as 6 ferramentas
+@_registra_resultado
 def consultar_vagas() -> dict:
     """Vagas do estacionamento da Central (3 vagas; a 3ª é PCD), pelo último envio dos sensores."""
     ocupadas = FONTES["vagas"]()
@@ -78,6 +104,7 @@ def consultar_vagas() -> dict:
             "vagas": [{"nome": n, "ocupada": o} for n, o in zip(NOMES_VAGAS, ocupadas)]}
 
 
+@_registra_resultado
 def situacao_voto(idade: int, alfabetizado: bool = True) -> dict:
     """Se o voto é obrigatório, facultativo ou ainda não permitido. Recebe só idade e alfabetização."""
     origem = "Constituição Federal (real)"
@@ -89,6 +116,7 @@ def situacao_voto(idade: int, alfabetizado: bool = True) -> dict:
             "codigo": r["codigo"], "titulo": r["titulo"], "texto": r["texto"], "fonte": r["fonte"]}
 
 
+@_registra_resultado
 def simular_energia(minutos: float, pessoas: int) -> dict:
     """Gasto mensal do chuveiro elétrico e economia com banho curto (A) ou aquecedor solar (B)."""
     origem = "simulação (premissas Enel SP)"
@@ -104,6 +132,7 @@ _BASE_CONSUMIDOR = BaseConhecimento("data/base_conhecimento.json")  # caminho re
 _BASE_CONSUMIDOR.carregar()
 
 
+@_registra_resultado
 def buscar_consumidor(pergunta: str) -> dict:
     """Orientação ao consumidor (compras, bancos, golpes, Procon) pela busca por pontuação do trabalho."""
     origem = "gov.br/Procon (real)"
@@ -119,6 +148,7 @@ def buscar_consumidor(pergunta: str) -> dict:
             "fonte": o.fonte, "verificado_em": o.verificado_em}
 
 
+@_registra_resultado
 def listar_servicos(termo: str = "") -> dict:
     """Serviços da Central que contêm o termo no título, na categoria ou no público-alvo."""
     origem = "cadastro de serviços da Central (fictício)"
@@ -133,6 +163,7 @@ def listar_servicos(termo: str = "") -> dict:
     return {"ok": True, "origem": origem, "termo": termo, "total": len(servicos), "servicos": servicos[:5]}
 
 
+@_registra_resultado
 def resumo_frota() -> dict:
     """Ônibus por região hoje, quantos a demanda pede e a redistribuição proposta."""
     r = modelo_frota.resumo()

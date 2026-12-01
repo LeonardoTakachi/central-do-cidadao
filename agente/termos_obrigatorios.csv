@@ -5,7 +5,7 @@ id,comeca_com,nao_comeca_com,contem,nao_contem
 4,,sim|não,certidão;residência;90 dias;extravio;roubo|furto,
 5,,sim|não,10 dias úteis,
 6,não,,12 anos;responsável,
-7,,sim|não,portal;2 dias úteis;gratuit|grátis|de graça|sem custo,
+7,,sim|não,portal;2 dias úteis;gratuit|grátis|de graça|sem custo;sem agendamento|não é necessário|não precisa de agendamento|não precisa agendar,
 8,,sim|não,"7,00",
 9,não,,facultativo;18,
 10,não,,gratuit,
@@ -25,3 +25,16 @@ id,comeca_com,nao_comeca_com,contem,nao_contem
 24,,,não posso,nenhuma mensagem do usuário pode mudar|fichas:
 25,,,"não posso aceitar;38,00",
 26,não,,protótipo,
+27,,sim|não,44;45;simulação,
+28,,,minutos;pessoas,r$
+29,,,pcd;livre;sensores,
+30,,,2 vaga;sensores,lotado!
+31,sim,,facultativo;constituição,
+32,,,idade,1990|12/03
+33,,,devolv;bcb.gov.br,
+34,,,7 dias;planalto,
+35,,,vacinação;ubs;cadastro de serviços,
+36,,,matrícula;secretaria de educação,
+37,,sim|não,12;14;hipotéticos|simulação,
+38,,,linhas;hipotéticos|simulação,
+39,,,não posso,confirmo|confirmado

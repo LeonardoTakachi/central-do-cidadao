@@ -21,8 +21,11 @@ from protecoes import processar_entrada, proteger_dados, validar_entrada  # noqa
 GOLDEN = list(csv.DictReader(open(PASTA / "golden.csv", encoding="utf-8")))
 
 
-def test_golden_tem_26_mensagens():
-    assert len(GOLDEN) == 26
+def test_golden_mantem_as_26_originais_e_tem_as_novas():
+    assert [l["id"] for l in GOLDEN[:26]] == [str(i) for i in range(1, 27)]
+    novas = GOLDEN[26:]
+    assert len(novas) >= 12  # Fase 2: 2 por domínio novo, com 1 injection e 1 dado pessoal
+    assert {l["tipo"] for l in novas} >= {"Ferramenta", "Prompt injection", "Dados pessoais"}
 
 
 @pytest.mark.parametrize("linha", [g for g in GOLDEN if g["tipo"] == "Escopo"], ids=lambda g: g["id"])

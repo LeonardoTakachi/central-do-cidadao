@@ -169,4 +169,4 @@ def responder_com_llm(llm, dominio: str, texto: str) -> dict:
         resposta = corrigir_abertura(resposta, abertura_voto(texto, resultado["codigo"]))
     return {"resposta": resposta + "\n\n" + rodape(dominio, resultado, conteudo),
             "fichas": fichas, "origem": resultado["origem"],
-            "datas_validas": sorted(set(DATA.findall(texto_conteudo)))}
+            "datas_validas": sorted(set(DATA.findall(texto_conteudo))), "dados_ferramenta": texto_conteudo}

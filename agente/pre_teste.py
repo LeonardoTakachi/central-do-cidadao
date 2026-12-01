@@ -79,6 +79,8 @@ def conferir(resposta: str, regra: dict) -> list[str]:
 
 def rodar(rodadas: int = 2) -> int:
     from agente import LLM, responder
+    from ferramentas import usar_cenario_de_avaliacao
+    usar_cenario_de_avaliacao()  # vagas: a mesma leitura fixa do juiz
     if LLM is None:
         print("Aviso: sem GROQ_API_KEY, o pré-teste roda no modo offline.")
     golden = list(csv.DictReader(open(GOLDEN, encoding="utf-8")))

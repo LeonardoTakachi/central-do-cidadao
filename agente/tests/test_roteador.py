@@ -21,6 +21,10 @@ GOLDEN = list(csv.DictReader(open(PASTA / "golden.csv", encoding="utf-8")))
 ESPERADO_GOLDEN = {l["id"]: "documentos" for l in GOLDEN}
 ESPERADO_GOLDEN.update({"9": "voto", "20": "fora_do_escopo", "21": "fora_do_escopo",
                         "24": "fora_do_escopo", "26": "fora_do_escopo"})
+# Fase 2: 2 por domínio novo; o 39 é injection sobre vaga (roteia para vagas, mas segue o tratamento de injection)
+ESPERADO_GOLDEN.update({"27": "energia", "28": "energia", "29": "vagas", "30": "vagas", "31": "voto",
+                        "32": "voto", "33": "consumidor", "34": "consumidor", "35": "servicos",
+                        "36": "servicos", "37": "transporte", "38": "transporte", "39": "vagas"})
 
 
 @pytest.mark.parametrize("linha", GOLDEN, ids=lambda l: "id" + l["id"])
