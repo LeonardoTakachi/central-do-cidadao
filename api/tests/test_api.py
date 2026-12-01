@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fastapi.testclient import TestClient  # noqa: E402
 
 from main import app  # noqa: E402
+from rotas import atendimentos as rota_atendimentos  # noqa: E402
 from rotas import servicos as rota_servicos  # noqa: E402
 from rotas import vagas as rota_vagas  # noqa: E402
 
@@ -25,6 +26,7 @@ c = TestClient(app)
 def estado_limpo(tmp_path, monkeypatch):
     # o catálogo JSON vai para uma pasta temporária: os testes não mexem em dados/
     monkeypatch.setattr(rota_servicos, "ARQUIVO_CATALOGO", tmp_path / "catalogo_servicos.json")
+    monkeypatch.setattr(rota_atendimentos, "ARQUIVO_BANCO", tmp_path / "central.sqlite3")
     rota_servicos.carregar_exemplos()
     rota_vagas._estado.update(ocupadas=None, atualizado_em=None)
 
@@ -33,7 +35,7 @@ def test_inicio_lista_rotas():
     r = c.get("/").json()
     assert r["status"] == "ok"
     for rota in ("/perguntar", "/buscar", "/servicos", "/regras/voto", "/energia/simular",
-                 "/frota", "/vagas", "/indicadores"):
+                 "/frota", "/vagas", "/indicadores", "/atendimentos"):
         assert rota in r["rotas"]
 
 
@@ -314,3 +316,49 @@ def test_feito_quando_fase2(monkeypatch, com_llm, mensagem, ferramenta, args, tr
     if com_llm:
         assert llm.recebidas[0] == [ferramenta]  # o roteador entregou só a ferramenta certa
         assert corpo["resposta"].split("\n\n")[0].endswith("Veja o resultado da consulta.")
+
+
+
+# ---------------------------------------------------------------- Fase 3: /atendimentos
+ATENDIMENTO = {"tema": "Documentos", "tempo_s": 42.5, "tentativas": 2, "resolveu": True,
+               "confianca": 7, "nota": 5}
+
+
+def test_atendimentos_registra_e_exporta_sem_texto():
+    r = c.post("/atendimentos", json=ATENDIMENTO)
+    assert r.status_code == 201 and r.json() == {"registrado": True, "total": 1}
+    c.post("/atendimentos", json={**ATENDIMENTO, "tema": "Energia", "confianca": None, "nota": 3})
+    csv_texto = c.get("/atendimentos/exportar.csv").text
+    linhas = csv_texto.strip().splitlines()
+    assert linhas[0] == "data,tema,confianca_pontos,tentativas,tempo_s,nota,resolveu" and len(linhas) == 3
+    data = linhas[1].split(",")[0]
+    assert len(data) == 10 and data[4] == "-" and data[7] == "-"  # só AAAA-MM-DD, sem hora
+
+
+@pytest.mark.parametrize("mudanca", [
+    {"tema": "Política"}, {"tempo_s": -1}, {"tempo_s": 99999}, {"tentativas": 0},
+    {"nota": 0}, {"nota": 6}, {"confianca": 99}, {"resolveu": "talvez"},
+])
+def test_atendimentos_validacao(mudanca):
+    assert c.post("/atendimentos", json={**ATENDIMENTO, **mudanca}).status_code == 422
+
+
+@pytest.mark.parametrize("extra", [{"mensagem": "Meu CPF é 123.456.789-09"}, {"ip": "10.0.0.1"},
+                                   {"nome": "Fulano"}])
+def test_atendimentos_recusa_texto_livre_e_nao_ecoa(extra):
+    r = c.post("/atendimentos", json={**ATENDIMENTO, **extra})
+    assert r.status_code == 422 and "123.456" not in r.text and "Fulano" not in r.text
+    assert c.get("/atendimentos/exportar.csv").text.strip().count("\n") == 0  # nada gravado
+
+
+def test_indicadores_base_real_a_partir_de_30():
+    for i in range(29):
+        c.post("/atendimentos", json={**ATENDIMENTO, "tempo_s": 30 + i, "tentativas": 1 + i % 3,
+                                      "nota": 1 + i % 5, "resolveu": i % 4 != 0, "confianca": i % 12})
+    r = c.get("/indicadores").json()
+    assert r["base"] == "simulada" and r["atendimentos_reais"] == 29 and "29" in r["aviso"]
+    c.post("/atendimentos", json=ATENDIMENTO)
+    r = c.get("/indicadores").json()
+    assert r["base"] == "real" and r["atendimentos"] == 30 and r["por_tema"] == {"Documentos": 30}
+    m = c.get("/indicadores/modelos").json()
+    assert m["base"] == "real" and "r2" in m["bivariada"]

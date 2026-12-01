@@ -15,7 +15,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 import modulos  # noqa: F401
-from rotas import buscar, energia, frota, indicadores, perguntar, regras, servicos, vagas
+from rotas import atendimentos, buscar, energia, frota, indicadores, perguntar, regras, servicos, vagas
 
 log = logging.getLogger("central")
 
@@ -29,7 +29,7 @@ app = FastAPI(
     ),
 )
 
-for modulo in (perguntar, buscar, servicos, regras, energia, frota, vagas, indicadores):
+for modulo in (perguntar, buscar, servicos, regras, energia, frota, vagas, indicadores, atendimentos):
     app.include_router(modulo.router)
 
 
