@@ -23,6 +23,8 @@ Totem de atendimento ao cidadão com assistente de IA, e um painel para a prefei
 | [`iot/`](iot/) | Computer Organization and Architecture | Monitor de vagas com Raspberry Pi Pico no Wokwi | Regenerado do mapa de pinos |
 | [`energia/`](energia/) | Soluções em Energias Renováveis e Sustentáveis | Gasto do chuveiro elétrico, hábito × aquecedor solar, assistente de energia | Entrega original |
 | [`frota/`](frota/) | Modelagem Matemática e Computacional | Sistema linear da frota e redistribuição por transformação linear | Gerado a partir do enunciado |
+| [`api/`](api/) | Integração | API FastAPI que liga os módulos às telas | Fases 1 a 3 |
+| [`web/`](web/) | Integração | Totem do cidadão e painel do gestor (Streamlit) | Fase 3 |
 | [`indicadores/`](indicadores/) | Modelagem Linear para Aprendizado de Máquina | Probabilidade, testes de hipótese e regressões sobre os atendimentos | Gerado, com dados simulados |
 
 Os trabalhos entregues continuam nos repositórios e no notebook originais. Esta pasta é a base da versão integrada.
@@ -35,11 +37,34 @@ pip install -r requirements.txt
 python rodar_testes.py                                  # testes de todas as pastas
 ```
 
+### Totem e painel
+
+Precisa de dois terminais (o totem e o painel só falam com a API):
+
+```bash
+cd api && uvicorn main:app          # terminal 1: API em http://127.0.0.1:8000
+streamlit run web/totem.py          # terminal 2: totem do cidadão
+streamlit run web/painel.py         # (ou) painel do gestor
+```
+
+Para a API ficar em outro endereço, defina `API_URL` antes do `streamlit run`. Com `GROQ_API_KEY`, o agente usa a IA; sem ela, responde no modo offline. Os atendimentos avaliados no totem ficam em `dados/central.sqlite3` (fora do git) e aparecem no painel.
+
+| Totem: Documentos | Totem: Vagas ao vivo | Totem: Energia |
+|---|---|---|
+| ![Totem, tela Documentos](docs/telas/totem_documentos.png) | ![Totem, tela Vagas](docs/telas/totem_vagas.png) | ![Totem, tela Energia](docs/telas/totem_energia.png) |
+
+| Painel: visão geral | Painel: frota e energia |
+|---|---|
+| ![Painel, visão geral](docs/telas/painel_visao_geral.png) | ![Painel, frota e energia](docs/telas/painel_frota_energia.png) |
+
+### Cada módulo sozinho
+
 Cada pasta tem o seu README com "como rodar". Os pontos de entrada:
 
 | Pasta | Comando |
 |---|---|
 | api | `uvicorn main:app --reload` e abra http://127.0.0.1:8000/docs |
+| web | `streamlit run web/totem.py` ou `streamlit run web/painel.py` (com a API ligada) |
 | agente | `python agente.py` (com `GROQ_API_KEY` usa a IA; sem ela, modo offline) |
 | busca | `python main.py` |
 | cadastro | `python main.py` |
@@ -55,7 +80,7 @@ Cada pasta tem o seu README com "como rodar". Os pontos de entrada:
 |---|---|
 | 0. Juntar o código | Concluída: 8 pastas |
 | 1. API única (FastAPI) | Concluída: 17 rotas, 151 testes passando no total |
-| 2. Agente com ferramentas | Próxima |
-| 3. Totem e painel (Streamlit) | — |
-| 4. IoT ao vivo | — |
+| 2. Agente com ferramentas | Concluída: roteador, 6 ferramentas, auditor e polaridade por código. Juiz: 34/39 (originais 23/26, novas 11/13) |
+| 3. Totem e painel (Streamlit) | Telas e rotas prontas (499 testes no total). Falta o teste com uma pessoa de fora |
+| 4. IoT ao vivo | Próxima |
 | 5. Testes com usuários, dados e vídeo | — |

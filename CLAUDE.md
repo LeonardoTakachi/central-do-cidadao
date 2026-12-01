@@ -4,7 +4,7 @@ Instruções para o Claude Code neste repositório. Leia este arquivo inteiro e 
 
 ## O projeto em uma frase
 
-Totem de atendimento ao cidadão com assistente de IA, e um painel para a prefeitura, montado a partir dos 8 trabalhos da Global Solution 2026.2 (Ciência da Computação, FIAP, turma 1CC) de **Leonardo Takachi (RM 569066)** e **Giovane Salazar (RM 570396)**. Protótipo educacional: não é canal oficial de nenhum órgão.
+Totem de atendimento ao cidadão com assistente de IA, e um painel para a prefeitura, montado a partir dos 8 trabalhos da Global Solution 2026.2 (Ciência da Computação, FIAP, turma 1CCPZ) de **Leonardo Takachi (RM 569066)** e **Giovane Salazar (RM 570396)**. Protótipo educacional: não é canal oficial de nenhum órgão.
 
 - Plano e arquitetura (Claude Doc): https://claude.ai/artifact/HroJwKKW8xq9BeogxBKsgT
 - Demo visual do produto final (totem + painel): https://claude.ai/artifact/VEnRHUM6wLtGH1aPmqHRHp
@@ -40,7 +40,7 @@ Nas pastas de entrega original, é permitido **acrescentar** (testes, um arquivo
 
 ```bash
 pip install -r requirements.txt
-python rodar_testes.py                    # testes de todas as pastas (151 na Fase 1)
+python rodar_testes.py                    # testes de todas as pastas (499 na Fase 3)
 cd api && uvicorn main:app --reload       # API em http://127.0.0.1:8000/docs
 cd agente && python agente.py             # agente no terminal
 ```
@@ -64,8 +64,8 @@ cd agente && python agente.py             # agente no terminal
 5. **Aviso fixo** "não é canal oficial" em toda resposta do assistente, colocado por código, não pelo LLM.
 6. Texto do usuário vai no **corpo** da requisição (POST), nunca na URL.
 
-## Estado atual (30/11/2026)
+## Estado atual (01/12/2026)
 
-- Fase 0 concluída: as 8 pastas no repositório.
-- Fase 1 concluída: `api/` com 17 caminhos de rota e 26 testes. **Se a pasta `api/` ainda não estiver commitada, commite primeiro** ("Fase 1: API FastAPI ligando os 8 módulos").
-- Próxima: Fase 2. Detalhes de todas as fases em `docs/ROTEIRO.md`.
+- Fases 0, 1 e 2 concluídas. Fase 3: totem (`web/totem.py`) e painel (`web/painel.py`) prontos; falta o teste com uma pessoa de fora.
+- Telas: rode com `streamlit run web/totem.py` a partir da raiz (o tema está em `.streamlit/config.toml`). Testes das telas em `web/tests` (AppTest com a API em memória).
+- Próxima: Fase 4. Detalhes de todas as fases em `docs/ROTEIRO.md`.

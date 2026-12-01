@@ -59,8 +59,8 @@ Objetivo: uma pergunta no totem chega ao agente, e ele usa o módulo certo (fich
 
 Objetivo: as duas telas da demo funcionando de verdade, consumindo só a API. Usar a demo visual como referência de layout e cores: https://claude.ai/artifact/VEnRHUM6wLtGH1aPmqHRHp
 
-- [ ] **Registro de atendimentos anônimos.** `POST /atendimentos` com `{tema, tempo_s, tentativas, resolveu, confianca, nota}` e validação de faixas. Grava em SQLite (`dados/central.sqlite3`, que fica no `.gitignore`). Sem texto de mensagem, sem IP, sem identificador de pessoa; data só no formato AAAA-MM-DD. `GET /atendimentos/exportar.csv` para o painel e para a Fase 5.
-- [ ] **`web/totem.py`.** URL da API em `API_URL` (padrão `http://127.0.0.1:8000`), chamadas com `httpx`. Telas:
+- [x] **Registro de atendimentos anônimos.** `POST /atendimentos` com `{tema, tempo_s, tentativas, resolveu, confianca, nota}` e validação de faixas. Grava em SQLite (`dados/central.sqlite3`, que fica no `.gitignore`). Sem texto de mensagem, sem IP, sem identificador de pessoa; data só no formato AAAA-MM-DD. `GET /atendimentos/exportar.csv` para o painel e para a Fase 5.
+- [x] **`web/totem.py`.** URL da API em `API_URL` (padrão `http://127.0.0.1:8000`), chamadas com `httpx`. Telas:
   - **Documentos:** chat com `/perguntar`, mostrando ficha, origem e aviso.
   - **Consumidor:** `/buscar` e menu por categoria.
   - **Vagas:** `/vagas`, atualizando sozinha a cada 3 s com `st.fragment(run_every=3)`.
@@ -68,14 +68,16 @@ Objetivo: as duas telas da demo funcionando de verdade, consumindo só a API. Us
   - **Transporte:** `/frota`.
   - **Meu voto:** `/regras/voto`.
   - No fim de cada atendimento, nota de 1 a 5 → `POST /atendimentos`. O tempo é medido no totem, entre a primeira pergunta e a nota.
-- [ ] **Carregar o catálogo ao iniciar a API.** Se `dados/catalogo_servicos.json` existir, a API carrega os serviços dele na `ListaEncadeada`; senão, os 8 exemplos.
-- [ ] **`web/painel.py`.** Cadastro de serviços (tabela + formulário de criar, editar e excluir no `/servicos`); indicadores (`/indicadores`, mostrando se a base é simulada ou real); frota hoje × necessária (gráfico de barras); tabela de energia; vagas ao vivo. Na primeira linha, um aviso de que é protótipo.
-- [ ] **`/indicadores` com base real.** Com 30 atendimentos ou mais no SQLite, usar a base real (`"base": "real"`); com menos, continuar na simulada e dizer isso.
-- [ ] **Acessibilidade.** Fonte de 18 px ou mais no totem, contraste de pelo menos 4,5:1, tudo usável só com teclado, botões grandes (44 px ou mais) e frases curtas.
-- [ ] **Testes.** `/atendimentos` (validação, nada de texto livre guardado) e telas com `streamlit.testing.v1.AppTest` (abrem sem erro, com a API simulada por `monkeypatch`).
-- [ ] README com "como rodar": API num terminal, `streamlit run web/totem.py` em outro.
+- [x] **Carregar o catálogo ao iniciar a API.** Se `dados/catalogo_servicos.json` existir, a API carrega os serviços dele na `ListaEncadeada`; senão, os 8 exemplos.
+- [x] **`web/painel.py`.** Cadastro de serviços (tabela + formulário de criar, editar e excluir no `/servicos`); indicadores (`/indicadores`, mostrando se a base é simulada ou real); frota hoje × necessária (gráfico de barras); tabela de energia; vagas ao vivo. Na primeira linha, um aviso de que é protótipo.
+- [x] **`/indicadores` com base real.** Com 30 atendimentos ou mais no SQLite, usar a base real (`"base": "real"`); com menos, continuar na simulada e dizer isso.
+- [x] **Acessibilidade.** Fonte de 18 px ou mais no totem, contraste de pelo menos 4,5:1, tudo usável só com teclado, botões grandes (44 px ou mais) e frases curtas.
+- [x] **Testes.** `/atendimentos` (validação, nada de texto livre guardado) e telas com `streamlit.testing.v1.AppTest` (abrem sem erro, com a API simulada por `monkeypatch`).
+- [x] README com "como rodar": API num terminal, `streamlit run web/totem.py` em outro.
 
 **Feito quando:** uma pessoa de fora usa o totem sem ajuda, tira uma dúvida em cada tela e dá a nota, e o atendimento aparece no painel.
+
+**Situação (01/12/2026):** telas, rotas e testes prontos (totem com 6 telas, painel com 4 abas, `/atendimentos`, `/indicadores` com base real e `/indicadores/agente`; 25 testes com `AppTest`). O fluxo nota → painel está testado de ponta a ponta. Falta o teste com uma pessoa de fora, que é do Leonardo. Capturas em `docs/telas/`.
 
 ---
 
