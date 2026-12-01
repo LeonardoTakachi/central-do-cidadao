@@ -152,6 +152,8 @@ def responder_com_llm(llm, dominio: str, texto: str) -> dict:
     resultado = funcao(**args)  # validação da própria ferramenta
     if not resultado.get("ok"):
         raise PlanoB("a ferramenta recusou os argumentos: " + resultado.get("erro", ""))
+    if dominio == "servicos" and not resultado["total"]:
+        raise PlanoB("nenhum serviço com o termo do LLM")
     p = PARTES[dominio](resultado, texto)  # bloco e rodapé por código, iguais aos do modo sem IA
     dados = json.dumps(_conteudo_do_resultado(dominio, resultado, texto), ensure_ascii=False)
     mostrado = "DADOS QUE APARECEM LOGO DEPOIS DA SUA FRASE, EXATAMENTE ASSIM:\n" + (p["bloco"] or p["abertura"])

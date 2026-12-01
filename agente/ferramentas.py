@@ -32,6 +32,8 @@ from dados_exemplo import gerar_servicos_exemplo  # noqa: E402
 from lista_encadeada import ListaEncadeada  # noqa: E402
 from servico import Servico  # noqa: E402
 
+from base import normalizar  # noqa: E402  (agente)
+
 CATALOGO = RAIZ / "dados" / "catalogo_servicos.json"
 NOMES_VAGAS = ["Vaga 1", "Vaga 2", "Vaga 3 (PCD)"]
 
@@ -148,18 +150,35 @@ def buscar_consumidor(pergunta: str) -> dict:
             "fonte": o.fonte, "verificado_em": o.verificado_em}
 
 
+# Palavras que não identificam um serviço ("tem serviço de vacinação na cidade?").
+PALAVRAS_GENERICAS = set(normalizar(
+    "servico servicos prefeitura central existe existem quero preciso fazer como onde quais qual "
+    "tem algum alguma sobre para cidade bairro oferece oferecem").split())
+
+
+def palavras_de_busca(texto: str) -> list:
+    """Palavras com sentido (4+ letras, sem as genéricas), no singular simples e sem acento."""
+    return [p for p in normalizar(texto).split() if len(p) >= 4 and p not in PALAVRAS_GENERICAS]
+
+
 @_registra_resultado
 def listar_servicos(termo: str = "") -> dict:
-    """Serviços da Central que contêm o termo no título, na categoria ou no público-alvo."""
+    """Serviços da Central com alguma palavra do termo no título, na categoria ou no público-alvo."""
     origem = "cadastro de serviços da Central (fictício)"
     lista = FONTES["servicos"]()
-    achados = {}
     termo = (termo or "").strip()
-    for campo in ("titulo", "categoria", "publico_alvo"):
-        for s in (pesquisar(lista, campo, termo) if termo else lista):
-            achados.setdefault(s.id, s)
+    palavras = palavras_de_busca(termo) or ([termo] if termo else [])
+    achados, pontos = {}, {}
+    for palavra in palavras:  # palavra por palavra: "matrícula escola pública" acha a matrícula
+        for campo in ("titulo", "categoria", "publico_alvo"):
+            for s in pesquisar(lista, campo, palavra):
+                achados.setdefault(s.id, s)
+                pontos.setdefault(s.id, set()).add(palavra)
+    if not termo:
+        achados = {s.id: s for s in lista}
+    ordem = sorted(achados.values(), key=lambda s: -len(pontos.get(s.id, ())))  # mais palavras primeiro
     servicos = [{"id": s.id, "titulo": s.titulo, "categoria": s.categoria, "descricao": s.descricao,
-                 "canal": s.canal, "horario": s.horario} for s in achados.values()]
+                 "canal": s.canal, "horario": s.horario} for s in ordem]
     return {"ok": True, "origem": origem, "termo": termo, "total": len(servicos), "servicos": servicos[:5]}
 
 

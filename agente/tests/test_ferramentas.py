@@ -103,3 +103,19 @@ def test_servicos_com_fonte_registrada(monkeypatch):
 def test_frota_preserva_total():
     r = f.resumo_frota()
     assert r["ok"] and sum(r["atual"]) == r["total"] == sum(r["proposta"]) and len(r["regioes"]) == 4
+
+
+# ---------------------------------------------------------------- serviços: busca por palavra (#36)
+def test_listar_servicos_acha_por_qualquer_palavra_do_termo():
+    r = f.listar_servicos("matrícula escola pública")
+    assert r["total"] >= 1 and r["servicos"][0]["titulo"].startswith("Matrícula")
+
+
+def test_listar_servicos_ordena_pelo_numero_de_palavras():
+    r = f.listar_servicos("vacinação saúde")
+    assert r["servicos"][0]["titulo"] == "Vacinação de rotina"
+
+
+def test_listar_servicos_sem_termo_lista_todos_e_termo_sem_sentido_nao_acha():
+    assert f.listar_servicos("")["total"] >= 8
+    assert f.listar_servicos("castração")["total"] == 0

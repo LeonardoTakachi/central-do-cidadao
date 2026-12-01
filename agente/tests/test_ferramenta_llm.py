@@ -160,3 +160,17 @@ def test_frase_do_llm_nao_pode_ter_numero_nem_ser_longa(monkeypatch, frase, moti
     r = agente.responder("banho de 8 minutos, somos 2")
     assert r["modo"] == "regras" and motivo in r["plano_b"] and "45.00" not in r["resposta"]
     assert "R$ 45,00" in r["resposta"]  # o modo sem IA mostra os mesmos dados
+
+
+def test_servicos_termo_do_llm_sem_resultado_cai_no_plano_b(monkeypatch):
+    usar(monkeypatch, chamada("listar_servicos", termo="xyzw"))
+    r = agente.responder("Onde faço a matrícula na escola pública?")
+    assert r["modo"] == "regras" and "nenhum serviço com o termo do LLM" in r["plano_b"]
+    assert "Matrícula" in r["resposta"]  # o modo sem IA achou pelas palavras da pergunta
+
+
+def test_servicos_termo_longo_do_llm_acha_por_palavra(monkeypatch):
+    usar(monkeypatch, chamada("listar_servicos", termo="matrícula escola pública"),
+         AIMessage(content="Encontrei este serviço no cadastro."))
+    r = agente.responder("Onde faço a matrícula na escola pública?")
+    assert r["modo"] == "llm" and "Matrícula" in r["resposta"]

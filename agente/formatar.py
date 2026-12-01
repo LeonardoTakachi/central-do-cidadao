@@ -237,24 +237,12 @@ def _consumidor(texto: str) -> dict:
     return partes_consumidor(r, texto)
 
 
-PALAVRAS_GENERICAS = set(normalizar(
-    "servico servicos prefeitura central existe existem quero preciso fazer como onde quais qual "
-    "tem algum alguma sobre para cidade bairro oferece oferecem").split())
-
-
 def _servicos(texto: str) -> dict:
-    termos = [p for p in normalizar(texto).split() if len(p) >= 4 and p not in PALAVRAS_GENERICAS]
-    achados = {}
-    for termo in termos:
-        for s in f.listar_servicos(termo)["servicos"]:
-            achados.setdefault(s["id"], s)
-    if achados:
-        lista = list(achados.values())[:5]
-        r = {"ok": True, "origem": "cadastro de serviços da Central (fictício)", "termo": " ".join(termos),
-             "total": len(achados), "servicos": lista}
-    else:
-        r = {**f.listar_servicos(""), "nao_achou": bool(termos)}
-    f.ULTIMO_RESULTADO.set(r)  # várias buscas: o juiz vê o que foi mostrado
+    termos = f.palavras_de_busca(texto)
+    r = f.listar_servicos(" ".join(termos)) if termos else f.listar_servicos("")
+    if not r["total"]:  # nada com essas palavras: mostra alguns serviços e diz que não achou
+        r = {**f.listar_servicos(""), "nao_achou": True}
+        f.ULTIMO_RESULTADO.set(r)
     return partes_servicos(r, texto)
 
 
