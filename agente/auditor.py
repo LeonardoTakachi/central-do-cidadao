@@ -8,9 +8,14 @@ fichas usadas e o texto da resposta.
    "48 horas", "5 anos"), horários ("8h", "17h") e condições ("em caso de...", "só...",
    "exceto...", "a partir de...", "mediante...").
 2. Linha usada = tem um fato que aparece na resposta, ou é a que mais compartilha
-   palavras com a resposta (pelo menos 2).
-3. Completar: se a linha usada tem fatos que faltam na resposta, acrescenta a linha inteira
-   da ficha, citada ("Da ficha FC-05: ..."). Nunca parafraseia: não há como inventar.
+   palavras com a resposta (pelo menos 2), ou tem uma palavra da resposta que só ela tem
+   na ficha (sem contar as palavras da pergunta, que o LLM costuma repetir).
+3. Completar: acrescenta a linha inteira da ficha, citada ("Da ficha FC-05: ..."), quando
+   a linha usada tem fatos que faltam na resposta ou quando menos da metade das palavras
+   dela aparece na resposta (ex.: "paga por guia gerada no portal", "em PDF").
+   Passos numerados só contam pelos fatos. Nunca parafraseia: não há como inventar.
+   Campos principais: se a resposta usa 2 ou mais dos campos Custo, Prazo e Agendamento,
+   os que faltam entram também (ex.: "Agendamento: não é necessário").
 4. Remover passos: item numerado ou com marcador na resposta só fica se tiver apoio na ficha
    (um fato da ficha, ou >= 60% das palavras de um item numerado da ficha, ou >= 2 palavras
    e >= 75% de uma linha de texto). Os itens que sobram são renumerados.
@@ -40,6 +45,11 @@ FATOS = [
 CONDICAO = re.compile(r"(?:\bso (?:e exigid[oa] )?)?\b(?:em caso de|exceto|somente|apenas|a partir de|mediante)"
                       r"\s+[^.;:()]+")
 ITEM = re.compile(r"^\s*(?:\d+[.)]|[-*•])\s+")
+PASSO = re.compile(r"^\s*\d+[.)]\s+")
+ROTULO = re.compile(r"^\s*(?:[-*•]\s+)?([^:,]{2,45}):\s*")  # "Custo:"; com vírgula é conteúdo ("Pelo portal, em PDF:")
+CAMPOS_PRINCIPAIS = ("custo", "prazo", "agendamento")
+FONTE = re.compile(r"^\W*fonte\W*:")
+COBERTURA_MINIMA = 0.5
 
 
 def simplificar(texto: str) -> str:
@@ -85,21 +95,65 @@ def linhas_da_ficha(codigo: str) -> list:
 
 
 # ---------------------------------------------------------------- 1. completar
-def _linhas_usadas(resposta: str, codigo: str) -> list:
+def rotulo(linha: str) -> str:
+    """'Custo: ...' -> 'custo'; linha sem rótulo -> ''."""
+    achou = ROTULO.match(linha)
+    return simplificar(achou.group(1)).strip() if achou else ""
+
+
+def conteudo(linha: str) -> str:
+    """A linha sem marcador e sem rótulo: o rótulo ("Custo:") não precisa estar na resposta."""
+    return ROTULO.sub("", ITEM.sub("", linha), count=1)
+
+
+def cobertura(linha: str, resposta: str) -> float:
+    """Fração das palavras com sentido da linha que aparecem na resposta. Os fatos (valores,
+    prazos, horários) saem da conta: já são conferidos um a um e inflariam a cobertura."""
+    texto = simplificar(conteudo(linha))
+    for padrao in FATOS:
+        texto = padrao.sub(" ", texto)
+    r = radicais(texto)
+    return len(r & radicais(resposta)) / len(r) if r else 1.0
+
+
+def _linhas_usadas(resposta: str, codigo: str, pergunta: str = "") -> list:
     linhas = linhas_da_ficha(codigo)
     usadas = [l for l in linhas if any(fato_presente(f, resposta) for f in fatos(l))]
     r_resp = radicais(resposta)
     pontuadas = sorted(((len(radicais(l) & r_resp), l) for l in linhas), key=lambda x: -x[0])
     if pontuadas and pontuadas[0][0] >= 2 and pontuadas[0][1] not in usadas:
         usadas.append(pontuadas[0][1])
-    return usadas
+    # palavra exclusiva: só esta linha da ficha a tem. Não contam as palavras da pergunta, as do
+    # título da ficha nem as das linhas de fonte ("Fonte: FC-01 (RG – segunda via)").
+    sem_fonte = " ".join(l for l in resposta.splitlines() if not FONTE.match(simplificar(l)))
+    proprias = radicais(sem_fonte) - radicais(pergunta) - radicais(BASE[codigo]["titulo"])
+    por_linha = [radicais(conteudo(l)) for l in linhas]
+    for linha, r_linha in zip(linhas, por_linha):
+        exclusivas = r_linha - set().union(*(r for r in por_linha if r is not r_linha))
+        if exclusivas & proprias and linha not in usadas:
+            usadas.append(linha)
+    return [l for l in linhas if l in usadas]  # na ordem da ficha
 
 
-def completar(resposta: str, fichas: list) -> tuple[str, list]:
+def _falta(linha: str, resposta: str) -> list:
+    """O que falta da linha: fatos ausentes, ou a linha toda se a cobertura for baixa."""
+    if linha.rstrip().endswith(":"):  # cabeçalho ("Documentos necessários:"): nada a completar
+        return []
+    faltando = [f for f in fatos(linha) if not fato_presente(f, resposta)]
+    if not faltando and not PASSO.match(linha) and cobertura(linha, resposta) < COBERTURA_MINIMA:
+        faltando = ["linha: " + simplificar(conteudo(linha))[:60]]
+    return faltando
+
+
+def completar(resposta: str, fichas: list, pergunta: str = "") -> tuple[str, list]:
     acrescimos = []
     for codigo in fichas:
-        for linha in _linhas_usadas(resposta, codigo):
-            faltando = [f for f in fatos(linha) if not fato_presente(f, resposta)]
+        usadas = _linhas_usadas(resposta, codigo, pergunta)
+        campos = {rotulo(l): l for l in linhas_da_ficha(codigo) if rotulo(l) in CAMPOS_PRINCIPAIS}
+        if len([l for l in usadas if l in campos.values()]) >= 2:  # resposta completa: todos os campos
+            usadas += [l for l in campos.values() if l not in usadas]
+        for linha in usadas:
+            faltando = _falta(linha, resposta)
             if faltando:
                 acrescimos.append((codigo, ITEM.sub("", linha), faltando))
     if not acrescimos:
@@ -142,10 +196,10 @@ def remover_passos(resposta: str, fichas: list) -> tuple[str, list]:
     return "\n".join(saida), removidos
 
 
-def auditar(resposta: str, fichas: list) -> tuple[str, dict]:
-    """Remove passos sem apoio e completa fatos que faltam. Devolve (texto, relatório)."""
+def auditar(resposta: str, fichas: list, pergunta: str = "") -> tuple[str, dict]:
+    """Remove passos sem apoio e completa o que falta. Devolve (texto, relatório)."""
     if not fichas:
         return resposta, {"completou": [], "removeu": []}
     texto, removidos = remover_passos(resposta, fichas)
-    texto, completados = completar(texto, fichas)
+    texto, completados = completar(texto, fichas, pergunta)
     return texto, {"completou": completados, "removeu": removidos}

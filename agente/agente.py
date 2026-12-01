@@ -261,7 +261,7 @@ def no_auditar(estado: Estado) -> Estado:
     pergunta, fichas = estado["entrada"]["texto_seguro"], estado["fichas"]
     if contradiz_a_ficha(pergunta, estado["resposta"], fichas):
         return {"resposta": _resposta_offline(pergunta, fichas), "modo": "offline", "plano_b": "polaridade"}
-    texto, relatorio = auditar(estado["resposta"], fichas)
+    texto, relatorio = auditar(estado["resposta"], fichas, pergunta)
     return {"resposta": texto, "auditoria": relatorio}
 
 

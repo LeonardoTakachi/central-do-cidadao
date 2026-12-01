@@ -81,3 +81,35 @@ def test_nao_roda_no_offline_nem_nas_ferramentas():
 @pytest.mark.parametrize("texto", ["", "Não encontrei essa informação."])
 def test_sem_fichas_nao_mexe(texto):
     assert auditar(texto, []) == (texto, {"completou": [], "removeu": []})
+
+
+# ---------------------------------------------------------------- linha inteira (rodada 4 do juiz)
+def test_completa_linha_com_poucas_palavras_na_resposta(monkeypatch):
+    # "em PDF" não é número: antes só valores e prazos contavam
+    r = responder_com(monkeypatch, "Qual o preço da certidão de óbito pela internet?",
+                      "R$ 49,00, pronta em 3 dias úteis.")
+    assert "Da ficha FC-05: Pelo portal, em PDF: R$ 49,00" in r["resposta"]
+
+
+def test_linha_usada_por_palavra_que_so_ela_tem(monkeypatch):
+    # "gratuito" só aparece na linha de custo da FC-03; "título" vem da pergunta e não conta
+    r = responder_com(monkeypatch, "A transferência do título tem taxa?", "É gratuito.")
+    assert "Custo: gratuito (primeira via, segunda via e transferência)" in r["resposta"]
+
+
+def test_campos_principais_completam_o_que_falta(monkeypatch):
+    r = responder_com(monkeypatch, "Me explica como tirar a carteira de trabalho, valor e tempo",
+                      "É gratuita e a versão digital fica disponível na hora.")
+    assert "Agendamento: não é necessário." in r["resposta"]
+
+
+def test_resposta_de_um_campo_nao_puxa_os_outros(monkeypatch):
+    r = responder_com(monkeypatch, "Qual o valor da segunda via da identidade?",
+                      "A segunda via custa R$ 38,00, paga por guia gerada no portal.")
+    assert "Agendamento" not in r["resposta"] and "Prazo" not in r["resposta"]
+
+
+def test_cabecalho_nunca_e_acrescentado(monkeypatch):
+    r = responder_com(monkeypatch, "Que papéis levo para refazer a identidade perdida?",
+                      "Documentos necessários para a segunda via: certidão e comprovante de residência dos últimos 90 dias.")
+    assert "Da ficha FC-01: Documentos necessários" not in r["resposta"]
