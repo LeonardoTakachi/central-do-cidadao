@@ -222,3 +222,9 @@ def test_pre_teste_grava_as_respostas_em_csv(tmp_path, monkeypatch):
                                    "Procon atende?"])
 def test_palavras_dos_dominios_com_ferramenta_sao_validas(texto):
     assert validar_entrada(texto) == (True, "")
+
+
+
+def test_pre_teste_aceita_horario_com_espaco():
+    regra = ler_termos()["18"]
+    assert conferir("Não. De segunda a sexta, das 8 h às 17 h.", regra) == []

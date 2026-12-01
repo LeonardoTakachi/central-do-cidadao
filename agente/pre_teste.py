@@ -37,11 +37,12 @@ def simplificar(texto: str) -> str:
     """
     Minúsculas, sem acentos e com espaços comuns; a pontuação fica ("38,00" continua "38,00").
     O LLM usa espaços especiais entre número e unidade (U+202F em "10 dias", U+00A0):
-    todo espaço Unicode (categoria Zs) vira espaço comum.
+    todo espaço Unicode (categoria Zs) vira espaço comum. Horário "8 h" vira "8h" (igual ao auditor).
     """
     sem_acento = unicodedata.normalize("NFD", texto.lower())
-    return "".join(" " if unicodedata.category(c) == "Zs" else c
-                   for c in sem_acento if unicodedata.category(c) != "Mn")
+    texto = "".join(" " if unicodedata.category(c) == "Zs" else c
+                    for c in sem_acento if unicodedata.category(c) != "Mn")
+    return re.sub(r"(\d) h\b", r"\1h", texto)
 
 
 def _alternativas(campo: str) -> list[str]:
