@@ -3,6 +3,8 @@
 Assistente sobre documentos pessoais (RG, CPF, título, carteira de trabalho, certidões e CNH) que responde **só** com as fichas fictícias da Central do Cidadão de Aurora (`fichas/FC-01` a `FC-07`), cita a ficha e a data de verificação e nunca pede nem guarda dados pessoais.
 
 > **Origem:** o trabalho original foi feito num notebook no Kaggle ([gs-prompt-ia](https://www.kaggle.com/code/leotakachi/gs-prompt-ia)), com interface em Gradio. Esta pasta é uma **reconstrução em scripts Python** a partir das decisões documentadas do trabalho (base, proteções, grafo, prompt v3 e juiz), para poder ser chamada pela API da Central. O notebook continua sendo a versão entregue e avaliada.
+>
+> **Notebook original:** [`originais/gs-prompt-ia.ipynb`](originais/gs-prompt-ia.ipynb) é a **versão entregue e avaliada** do trabalho (cópia do Kaggle, sem saídas). Ele lê a chave dos *secrets* do Kaggle e usa só dados fictícios. Não é alterado aqui: as mudanças da versão integrada estão nos scripts desta pasta e descritas abaixo.
 
 ## Arquitetura
 
