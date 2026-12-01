@@ -240,3 +240,33 @@ def test_pre_teste_para_quando_a_cota_acaba(tmp_path, monkeypatch):
         "resposta": "x", "modo": "offline", "erro_llm": "RateLimitError: Error code: 429 - tokens per day (TPD)"})
     assert pre_teste.rodar(1, tmp_path / "p.csv") == 2
     assert pre_teste.cota_esgotada("Rate limit reached") and not pre_teste.cota_esgotada("timeout")
+
+
+
+# ---------------------------------------------------------------- tempo de espera do LLM (totem sem resposta)
+def test_llm_tem_tempo_limite_e_poucas_tentativas(monkeypatch):
+    import agente
+    monkeypatch.setenv("GROQ_API_KEY", "chave-falsa-so-para-montar-o-cliente")
+    llm = agente._criar_llm()
+    assert llm is not None and llm.request_timeout == agente.TEMPO_LIMITE_LLM <= 20 and llm.max_retries <= 1
+
+
+@pytest.mark.parametrize("erro", [
+    "RateLimitError: Error code: 429 - Rate limit reached on tokens per minute (TPM). Please try again in 20s",
+    "RateLimitError: Error code: 429 - Rate limit reached on tokens per day (TPD)",
+    "APITimeoutError: Request timed out.",
+])
+def test_cota_ou_demora_do_groq_cai_no_offline(monkeypatch, erro):
+    import agente
+
+    class LLMQueFalha:
+        def bind_tools(self, *a, **k):
+            return self
+
+        def invoke(self, msgs):
+            raise RuntimeError(erro)
+    monkeypatch.setattr(agente, "LLM", LLMQueFalha())
+    r = agente.responder("Quanto custa a segunda via do RG?")
+    assert r["modo"] == "offline" and "38,00" in r["resposta"] and erro[:20] in r["erro_llm"]
+    r = agente.responder("banho de 10 minutos, somos 3")  # ferramenta: plano B sem IA
+    assert r["modo"] == "regras" and "kWh" in r["resposta"]

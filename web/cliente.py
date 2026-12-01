@@ -12,11 +12,17 @@ import os
 import httpx
 
 API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000").rstrip("/")
-TEMPO_LIMITE = 30.0  # o agente com LLM pode levar alguns segundos
+TEMPO_LIMITE = 10.0          # rotas sem IA respondem em menos de 1 s
+TEMPO_LIMITE_AGENTE = 90.0   # /perguntar: o agente pode chamar o LLM 2 vezes (até 20 s cada, +1 tentativa)
 
 
 class ErroAPI(Exception):
-    """Falha ao falar com a API. A mensagem pode ser mostrada para quem usa a tela."""
+    """Falha ao falar com a API. A mensagem pode ser mostrada para quem usa a tela.
+    `tecnico` explica a causa para quem cuida do totem (nunca tem dado da pessoa)."""
+
+    def __init__(self, mensagem: str, tecnico: str = ""):
+        super().__init__(mensagem)
+        self.tecnico = tecnico
 
 
 def _http() -> httpx.Client:
@@ -24,12 +30,17 @@ def _http() -> httpx.Client:
     return httpx.Client(base_url=API_URL, timeout=TEMPO_LIMITE)
 
 
-def _pedir(metodo: str, caminho: str, **kwargs):
+def _pedir(metodo: str, caminho: str, tempo: float = TEMPO_LIMITE, **kwargs):
     try:
         with _http() as http:
-            r = http.request(metodo, caminho, **kwargs)
+            r = http.request(metodo, caminho, timeout=tempo, **kwargs)
+    except httpx.TimeoutException:
+        raise ErroAPI("A resposta está demorando mais que o normal. Tente de novo em instantes.",
+                      f"A API não respondeu {caminho} em {tempo:.0f} s.") from None
     except httpx.HTTPError:
-        raise ErroAPI("Não consegui falar com a Central agora. Tente de novo em instantes.") from None
+        raise ErroAPI("Não consegui falar com a Central agora. Tente de novo em instantes.",
+                      f"A API não respondeu em {API_URL}. Ligue com: cd api && uvicorn main:app "
+                      "(ou ajuste a variável API_URL).") from None
     if r.status_code == 422:
         detalhe = r.json().get("detail") if "json" in r.headers.get("content-type", "") else None
         raise ErroAPI(detalhe if isinstance(detalhe, str) else "Confira os dados informados.")
@@ -44,7 +55,7 @@ def _pedir(metodo: str, caminho: str, **kwargs):
 
 # ---------------------------------------------------------------- totem
 def perguntar(mensagem: str) -> dict:
-    return _pedir("POST", "/perguntar", json={"mensagem": mensagem})
+    return _pedir("POST", "/perguntar", tempo=TEMPO_LIMITE_AGENTE, json={"mensagem": mensagem})
 
 
 def buscar(pergunta: str) -> dict:

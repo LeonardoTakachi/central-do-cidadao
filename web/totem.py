@@ -119,6 +119,8 @@ def dica(texto: str) -> None:
 
 def erro_api(erro: ErroAPI) -> None:
     st.error(f"{erro} Se o problema continuar, procure um atendente.", icon=":material/wifi_off:")
+    if erro.tecnico:
+        st.caption(f"Para quem cuida do totem: {erro.tecnico}")
 
 
 # ---------------------------------------------------------------- Documentos (agente)
@@ -135,12 +137,14 @@ def processar_pergunta() -> None:
     if not texto:
         return
     try:
-        with st.spinner("Consultando as fichas da Central..."):
+        with st.spinner("Pensando..."):
             r = cliente.perguntar(texto)
     except ErroAPI as erro:
         ss.msgs += [{"papel": "usuario", "texto": mascarar(texto)},
                     {"papel": "bot", "texto": str(erro), "origem": "", "fichas": [], "aviso": ""}]
+        ss.erro_tecnico = erro.tecnico
         return
+    ss.pop("erro_tecnico", None)
     tinha_dado = bool(r.get("dados_removidos")) or re.search(r"\d{7,}|\d{3}\.\d{3}|@", texto)
     corpo, aviso = separar_aviso(r["resposta"])
     ss.msgs += [{"papel": "usuario", "texto": mascarar(texto) if tinha_dado else texto},
@@ -174,6 +178,8 @@ Também vagas, voto, energia, consumidor e ônibus.</span></div>
 <span class="cc-selo-claro">Agente de IA</span></div>
 <div class="cc-msgs" role="log" aria-live="polite" style="height:380px;overflow-y:auto;flex-direction:column-reverse;padding:20px">{mensagens}</div>
 </section>''')
+        if ss.get("erro_tecnico"):
+            st.caption(f"Para quem cuida do totem: {ss.erro_tecnico}")
         st.write("")
         colunas = st.columns(3)
         for i, chip in enumerate(CHIPS):

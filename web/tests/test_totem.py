@@ -114,3 +114,60 @@ def test_voto_17_anos_e_entrada_estranha_nao_vai_para_a_api(api, monkeypatch):
 def test_transporte_mostra_as_quatro_regioes(api):
     t = texto(abrir("Transporte"))
     assert all(r in t for r in ("Norte", "Sul", "Leste", "Oeste")) and "72 ônibus" in t
+
+
+
+# ---------------------------------------------------------------- "Não consegui falar com a Central" (01/12/2026)
+def test_perguntar_espera_mais_que_as_outras_rotas(api, monkeypatch):
+    import cliente
+    usados = []
+    original = cliente._http
+
+    def espiao():
+        http = original()
+        pedir = http.request
+        http.request = lambda *a, **k: usados.append((a[1], k.get("timeout"))) or pedir(*a, **k)
+        return http
+    monkeypatch.setattr(cliente, "_http", espiao)
+    cliente.perguntar("Atendem aos sábados?")
+    cliente.vagas()
+    assert dict(usados) == {"/perguntar": cliente.TEMPO_LIMITE_AGENTE, "/vagas": cliente.TEMPO_LIMITE}
+    assert cliente.TEMPO_LIMITE_AGENTE >= 60  # 2 chamadas ao LLM de até 20 s, com folga
+
+
+def test_agente_demorado_mostra_demora_e_nao_fora_do_ar(api, monkeypatch):
+    import httpx
+
+    import cliente
+
+    class Lento(httpx.Client):
+        def request(self, *a, **k):
+            raise httpx.ReadTimeout("demorou")
+    monkeypatch.setattr(cliente, "_http", lambda: Lento())
+    at = abrir()
+    at.button(key="chip_2").click().run()
+    resposta = at.session_state["msgs"][-1]["texto"]
+    assert "demorando mais que o normal" in resposta and "Não consegui falar" not in resposta
+    assert "/perguntar em 90 s" in at.session_state["erro_tecnico"]
+
+
+def test_api_fora_do_ar_diz_onde_procurou_e_como_ligar(api_fora_do_ar):
+    at = abrir("Vagas")
+    dica = " ".join(c.value for c in at.caption)
+    assert "Para quem cuida do totem" in dica and "uvicorn main:app" in dica and "127.0.0.1:8000" in dica
+
+
+def test_cota_do_groq_esgotada_o_totem_responde_offline(api, monkeypatch):
+    import agente
+
+    class LLMSemCota:
+        def bind_tools(self, *a, **k):
+            return self
+
+        def invoke(self, msgs):
+            raise RuntimeError("RateLimitError: Error code: 429 - tokens per day (TPD)")
+    monkeypatch.setattr(agente, "LLM", LLMSemCota())
+    at = abrir()
+    at.button(key="chip_0").click().run()  # "Perdi meu RG. O que levo?"
+    m = at.session_state["msgs"][-1]
+    assert m["origem"] == "fichas Aurora (fictício)" and "Não consegui falar" not in m["texto"]

@@ -92,16 +92,24 @@ class Estado(TypedDict, total=False):
 
 
 # ---------------------------------------------------------------- LLM (opcional)
+# Cada chamada ao Groq tem limite de tempo e no máximo 1 nova tentativa. Sem isso, uma cota por
+# minuto esgotada (o Groq manda esperar 20 s ou mais, e o SDK espera sozinho) passava dos 30 s
+# do totem, que mostrava "Não consegui falar com a Central". Estourou: modo offline (plano B).
+TEMPO_LIMITE_LLM = 20
+TENTATIVAS_LLM = 1
+
+
 def _criar_llm():
     if not os.environ.get("GROQ_API_KEY"):
         return None
     try:
         from langchain_groq import ChatGroq
+        limites = {"timeout": TEMPO_LIMITE_LLM, "max_retries": TENTATIVAS_LLM}
         try:
             return ChatGroq(model=MODELO_AGENTE, temperature=0, max_tokens=2000,
-                            reasoning_effort="low")
+                            reasoning_effort="low", **limites)
         except TypeError:
-            return ChatGroq(model=MODELO_AGENTE, temperature=0, max_tokens=2000)
+            return ChatGroq(model=MODELO_AGENTE, temperature=0, max_tokens=2000, **limites)
     except Exception:  # noqa: BLE001 - sem a biblioteca ou sem rede, segue offline
         return None
 
