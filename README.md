@@ -1,6 +1,6 @@
 # Central do Cidadão Inteligente
 
-Totem de atendimento ao cidadão com assistente de IA, e um painel para a prefeitura. O projeto junta, num repositório só, os 8 trabalhos da Global Solution 2026.2 (Ciência da Computação, FIAP, turma 1CC).
+Totem de atendimento ao cidadão com assistente de IA, e um painel para a prefeitura. O projeto junta, num repositório só, os 8 trabalhos da Global Solution 2026.2 (Ciência da Computação, FIAP, turma 1CCPZ).
 
 > **Aviso:** protótipo educacional. Não é canal oficial de nenhum órgão. As fichas de documentos (Central do Cidadão de Aurora) e os dados de frota são fictícios.
 
