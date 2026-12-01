@@ -1,6 +1,31 @@
 # Roteiro: do estado atual até o final
 
-Fases 0 e 1 concluídas. Este roteiro cobre as **pendências imediatas** e as **Fases 2 a 5**. Cada fase termina com algo que roda e pode ser mostrado. Marque `[x]` ao concluir cada tarefa e confira o critério "Feito quando" antes de passar para a próxima fase.
+## Estado em 01/12/2026 (fim do dia)
+
+| Fase | Situação |
+|---|---|
+| 0, 1 e 2 | **Concluídas.** Fase 2: juiz na rodada 5 com originais 23/26 e novas 11/13 (meta 23/26 e 10/13). |
+| Rodada 6 do juiz | **Pendente (pausada).** Depois da rodada 5 entraram as correções do #9, #13 e #33 e o juiz v4; falta medir. |
+| 3. Totem e painel | **Código pronto** (totem, painel, `/atendimentos`, base real nos indicadores, `.env` carregado pela API). Pendente só o teste com uma pessoa de fora ("Feito quando"). |
+| 4. IoT ao vivo | **Não iniciada.** |
+| 5. Testes com usuários, dados e vídeo | Não iniciada. |
+
+Testes: 510 passando em `python rodar_testes.py` (10 pastas).
+
+**Para retomar a rodada 6** (gasta a cota do Groq; não rodar junto com um teste do totem com IA). Na pasta `agente/`, com a `GROQ_API_KEY` no ambiente (o `pre_teste.py` e o `juiz.py` não leem o `.env` sozinhos):
+
+```bash
+cd agente
+set -a && . ../.env && set +a        # Git Bash: carrega a chave do .env só neste terminal
+python pre_teste.py 2                # código 2 = cota acabou: esperar e rodar de novo
+python juiz.py                       # juiz v4; se parar na cota: python juiz.py --continuar
+```
+
+Depois: comparar com a rodada 5, registrar no `agente/README.md` e commitar `agente/resultados/`.
+
+---
+
+Este roteiro cobre as **pendências imediatas** e as **Fases 2 a 5**. Cada fase termina com algo que roda e pode ser mostrado. Marque `[x]` ao concluir cada tarefa e confira o critério "Feito quando" antes de passar para a próxima fase.
 
 Arquitetura alvo:
 
@@ -51,7 +76,7 @@ Objetivo: uma pergunta no totem chega ao agente, e ele usa o módulo certo (fich
 
 **Feito quando:** "tem vaga PCD?", "meu voto é obrigatório com 17 anos?", "banho de 10 minutos, somos 3" e "caí num golpe do Pix" são respondidas pelo `/perguntar` com a tool certa, nos dois modos. O juiz, com chave, mantém pelo menos 23/26 nas originais.
 
-**Situação (01/12/2026):** feito. As 4 perguntas passam pelo `/perguntar` com a tool certa nos dois modos (`api/tests/test_api.py::test_feito_quando_fase2`). Juiz, rodada 5: originais 23/26 e novas 11/13 (meta da rodada: 23/26 e 10/13). Depois da rodada 5 entraram 3 correções (#9, #13, #33) e a rodada 6 parou na cota do Groq: refazer `pre_teste.py` e `juiz.py` antes da Fase 3. Detalhes em `agente/README.md`.
+**Situação (01/12/2026):** feito. As 4 perguntas passam pelo `/perguntar` com a tool certa nos dois modos (`api/tests/test_api.py::test_feito_quando_fase2`). Juiz, rodada 5: originais 23/26 e novas 11/13 (meta da rodada: 23/26 e 10/13). Depois da rodada 5 entraram 3 correções (#9, #13, #33) e o juiz v4 (#28); a rodada 6 que mede tudo isso está pendente (ver "Estado" no topo). Detalhes em `agente/README.md`.
 
 ---
 
@@ -77,11 +102,11 @@ Objetivo: as duas telas da demo funcionando de verdade, consumindo só a API. Us
 
 **Feito quando:** uma pessoa de fora usa o totem sem ajuda, tira uma dúvida em cada tela e dá a nota, e o atendimento aparece no painel.
 
-**Situação (01/12/2026):** telas, rotas e testes prontos (totem com 6 telas, painel com 4 abas, `/atendimentos`, `/indicadores` com base real e `/indicadores/agente`; 25 testes com `AppTest`). O fluxo nota → painel está testado de ponta a ponta. Falta o teste com uma pessoa de fora, que é do Leonardo. Capturas em `docs/telas/`.
+**Situação (01/12/2026):** telas, rotas e testes prontos (totem com 6 telas, painel com 4 abas, `/atendimentos`, `/indicadores` com base real e `/indicadores/agente`; 29 testes com `AppTest`). Depois: Groq com tempo limite de 20 s e totem esperando até 90 s no chat ("Pensando..."), e a API carregando o `.env` ao iniciar. O fluxo nota → painel está testado de ponta a ponta. Falta o teste com uma pessoa de fora, que é do Leonardo. Capturas em `docs/telas/`.
 
 ---
 
-## Fase 4 — IoT ao vivo
+## Fase 4 — IoT ao vivo (não iniciada)
 
 Objetivo: mexer num sensor no Wokwi muda o totem em poucos segundos.
 
