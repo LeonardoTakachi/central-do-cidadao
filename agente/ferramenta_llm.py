@@ -10,6 +10,9 @@ O roteador (por código) já escolheu o domínio. Aqui o LLM:
    mesmos do modo sem IA (formatar.py);
 5. numa segunda chamada (tool_choice="none") o LLM vê o bloco e escreve SÓ uma frase curta de
    abertura. Ele não reescreve números: frase com algum dígito, vazia ou longa vira plano B.
+   Polaridade por código (voto e vagas): frase sem Sim/Não ganha a abertura certa; frase que
+   começa com a palavra errada é trocada pela abertura do código. Quando a abertura do código
+   é a própria resposta (ex.: "Não tenho linhas nem horários"), o LLM não escreve frase.
    Linhas "Fonte:" escritas pelo LLM são removidas (ele chegou a chamar simulação de "real").
 
 Qualquer problema devolve PlanoB(motivo): o agente usa o modo sem IA (formatar.py).
@@ -26,7 +29,7 @@ import ferramentas as f
 from base import BASE, buscar_fichas, normalizar
 from formatar import (NUMEROS_ESCRITOS, PARTES, REGRA_GERAL_VOTO, data_br, extrair_energia,
                       extrair_idade, linhas_fc03_sem_idade, montar)
-from polaridade import abertura_voto, corrigir_abertura
+from polaridade import abertura, abertura_vagas, abertura_voto, corrigir_abertura
 from protecoes import proteger_dados
 
 FERRAMENTA_DO_DOMINIO = {"voto": f.situacao_voto, "energia": f.simular_energia,
@@ -118,6 +121,9 @@ def _conteudo_do_resultado(dominio: str, resultado: dict, texto: str) -> dict:
     return conteudo
 
 
+ABERTURA_CERTA = {"voto": lambda texto, r: abertura_voto(texto, r["codigo"]),
+                  "vagas": lambda texto, r: abertura_vagas(texto, r)}
+
 FONTE_DO_LLM = re.compile(r"^\s*[*_]*fonte[*_]*\s*:", re.IGNORECASE)
 TAMANHO_MAXIMO_FRASE = 240
 
@@ -156,14 +162,17 @@ def responder_com_llm(llm, dominio: str, texto: str) -> dict:
         raise PlanoB("nenhum serviço com o termo do LLM")
     p = PARTES[dominio](resultado, texto)  # bloco e rodapé por código, iguais aos do modo sem IA
     dados = json.dumps(_conteudo_do_resultado(dominio, resultado, texto), ensure_ascii=False)
-    mostrado = "DADOS QUE APARECEM LOGO DEPOIS DA SUA FRASE, EXATAMENTE ASSIM:\n" + (p["bloco"] or p["abertura"])
-    mensagens += [pedido, ToolMessage(mostrado, tool_call_id=chamada.get("id") or "1")]
-    final = llm.bind_tools([funcao], tool_choice="none").invoke(mensagens)
-    frase = frase_do_llm(getattr(final, "content", ""))
-    if dominio == "voto":  # polaridade por código: a verdade vem do código da ferramenta
-        frase = corrigir_abertura(frase, abertura_voto(texto, resultado["codigo"]))
-    if not p["bloco"]:  # sem dados para mostrar (ex.: sensores sem envio): vale a frase do código
-        frase = None
+    frase = None  # None = abertura do código
+    if p["bloco"] and not p.get("abertura_fixa"):  # sem bloco (ex.: sensores sem envio) ou fixa: só código
+        mostrado = "DADOS QUE APARECEM LOGO DEPOIS DA SUA FRASE, EXATAMENTE ASSIM:\n" + p["bloco"]
+        mensagens += [pedido, ToolMessage(mostrado, tool_call_id=chamada.get("id") or "1")]
+        final = llm.bind_tools([funcao], tool_choice="none").invoke(mensagens)
+        frase = frase_do_llm(getattr(final, "content", ""))
+        certa = ABERTURA_CERTA[dominio](texto, resultado) if dominio in ABERTURA_CERTA else ""
+        if certa and abertura(frase) and abertura(frase) != abertura(certa):
+            frase = None  # começou com a palavra errada: o resto da frase também deve estar errado
+        elif certa:
+            frase = corrigir_abertura(frase, certa)
     resposta = montar(p, frase)
     return {"resposta": resposta, "fichas": p["fichas"], "origem": resultado["origem"],
             "datas_validas": sorted(set(DATA.findall(dados + resposta))), "dados_ferramenta": dados}

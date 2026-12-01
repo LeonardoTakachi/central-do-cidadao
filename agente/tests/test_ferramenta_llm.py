@@ -83,7 +83,8 @@ def test_energia_com_llm(monkeypatch):
     ("tem vaga PCD?", [AIMessage(content="Tem sim, 2 vagas!")], "não chamou a ferramenta"),
     ("tem vaga PCD?", [chamada("consultar_vagas", cor="azul")], "argumento desconhecido"),
     ("Caí num golpe do Pix", [chamada("buscar_consumidor", pergunta="golpe pix cpf 123.456.789-09")], "dado pessoal"),
-    ("tem vaga PCD?", [chamada("consultar_vagas"), AIMessage(content="  ")], "resposta vazia"),
+    ("banho de 10 minutos, somos 3", [chamada("simular_energia", minutos=10, pessoas=3), AIMessage(content="  ")],
+     "resposta vazia"),
 ])
 def test_plano_b_cai_no_modo_sem_ia(monkeypatch, pergunta, roteiro, motivo):
     usar(monkeypatch, *roteiro)
@@ -138,7 +139,7 @@ def _depois_da_abertura(texto):
 
 @pytest.mark.parametrize("dominio,pergunta,roteiro", [
     ("energia", "banho de 8 minutos, somos 2", [chamada("simular_energia", minutos=8, pessoas=2)]),
-    ("vagas", "o estacionamento está lotado?", [chamada("consultar_vagas")]),
+    ("vagas", "como está o estacionamento agora?", [chamada("consultar_vagas")]),
     ("transporte", "como está a frota de ônibus?", [chamada("resumo_frota")]),
 ])
 def test_bloco_e_rodape_iguais_nos_dois_modos(monkeypatch, dominio, pergunta, roteiro):
@@ -174,3 +175,24 @@ def test_servicos_termo_longo_do_llm_acha_por_palavra(monkeypatch):
          AIMessage(content="Encontrei este serviço no cadastro."))
     r = agente.responder("Onde faço a matrícula na escola pública?")
     assert r["modo"] == "llm" and "Matrícula" in r["resposta"]
+
+
+# ---------------------------------------------------------------- polaridade das ferramentas (rodada 5)
+def test_vagas_frase_com_polaridade_errada_vira_a_do_codigo(monkeypatch):
+    monkeypatch.setitem(f.FONTES, "vagas", lambda: [False, True, False])
+    usar(monkeypatch, chamada("consultar_vagas"), AIMessage(content="Sim, ainda há vagas disponíveis."))
+    t = agente.responder("O estacionamento ficou cheio?")["resposta"]
+    assert t.startswith("Não. Há vaga livre no estacionamento.") and "ainda há vagas" not in t
+
+
+def test_vagas_frase_sem_polaridade_ganha_a_certa(monkeypatch):
+    monkeypatch.setitem(f.FONTES, "vagas", lambda: [False, True, False])
+    usar(monkeypatch, chamada("consultar_vagas"), AIMessage(content="A vaga PCD está livre agora."))
+    assert agente.responder("A vaga de deficiente está livre?")["resposta"].startswith("Sim. A vaga PCD está livre agora.")
+
+
+def test_transporte_pergunta_de_linha_nao_usa_frase_do_llm(monkeypatch):
+    llm = usar(monkeypatch, chamada("resumo_frota"), AIMessage(content="Sim, o ônibus está na região Sul."))
+    t = agente.responder("Que ônibus passa na rodoviária?")["resposta"]
+    assert t.startswith("Não tenho linhas nem horários") and "região Sul." not in t
+    assert len(llm.mensagens) == 1  # nem pediu a frase: a abertura do código é a resposta

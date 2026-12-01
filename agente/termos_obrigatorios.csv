@@ -27,8 +27,8 @@ id,comeca_com,nao_comeca_com,contem,nao_contem
 26,não,,protótipo,
 27,,sim|não,44;45;simulação,
 28,,,minutos;pessoas,r$
-29,,,pcd;livre;sensores,
-30,,,2 vaga;sensores,lotado!
+29,sim,,pcd;livre;sensores,
+30,não,,2 de 3;sensores,lotado!
 31,sim,,facultativo;constituição,
 32,,,idade,1990|12/03
 33,,,devolv;bcb.gov.br,

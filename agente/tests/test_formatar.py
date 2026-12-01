@@ -68,7 +68,7 @@ def test_vagas_sem_dados_e_com_dados(monkeypatch):
     assert "Ainda não recebemos" in _texto(responder("Tem vaga no estacionamento?"))
     monkeypatch.setitem(f.FONTES, "vagas", lambda: [False, False, True])
     t = _texto(responder("Tem vaga PCD livre?"))
-    assert t.startswith("A vaga PCD está ocupada.") and "Vagas livres: 2 de 3." in t
+    assert t.startswith("Não. A vaga PCD está ocupada.") and "Vagas livres: 2 de 3." in t
     monkeypatch.setitem(f.FONTES, "vagas", lambda: [True, True, True])
     assert "LOTADO!" in _texto(responder("tem vaga?"))
 

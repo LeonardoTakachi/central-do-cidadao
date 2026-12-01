@@ -18,7 +18,7 @@ import re
 
 import ferramentas as f
 from base import BASE, buscar_fichas, normalizar
-from polaridade import abertura_voto
+from polaridade import abertura_vagas, abertura_voto
 
 # Chaves passam pelo mesmo normalizar do texto ("duas" vira "dua", "três" vira "tre").
 NUMEROS_ESCRITOS = {normalizar(k): v for k, v in {
@@ -157,6 +157,8 @@ def partes_vagas(r: dict, texto: str) -> dict:
         abertura = "O estacionamento está lotado."
     else:
         abertura = "Há vaga livre no estacionamento."
+    certa = abertura_vagas(texto, r)  # "está lotado?" -> "Não."; "tem vaga PCD livre?" -> "Sim."
+    abertura = f"{certa} {abertura}" if certa else abertura
     bloco = (f"- Vagas livres: {r['livres']} de {r['total']}" + (" (LOTADO!)" if r["lotado"] else "") + ".\n"
              f"- Vaga PCD: {pcd}.")
     return partes(r["origem"], abertura, bloco, "Fonte: sensores do estacionamento da Central (último envio).")
@@ -203,9 +205,11 @@ def partes_transporte(r: dict, texto: str) -> dict:
                       f"{r['necessario'][i]}.")
     blocos.append(f"- Total: {r['total']} ônibus.\n- Hoje: {linha(r['atual'])}.\n"
                   f"- Pela demanda: {linha(r['necessario'])}.\n- Proposta de redistribuição: {linha(r['proposta'])}.")
-    if PERGUNTA_DE_LINHA.search(t):
+    if PERGUNTA_DE_LINHA.search(t):  # a limitação é a resposta: o LLM não escreve outra frase
         abertura = "Não tenho linhas nem horários de ônibus. Tenho a distribuição da frota por região:"
-    elif i is not None:
+        return {**partes(r["origem"], abertura, "\n".join(blocos),
+                         "Fonte: simulação com dados hipotéticos do enunciado."), "abertura_fixa": True}
+    if i is not None:
         abertura = f"Frota de ônibus da região {r['regioes'][i]} (dados hipotéticos):"
     else:
         abertura = "Distribuição da frota de ônibus por região (dados hipotéticos):"

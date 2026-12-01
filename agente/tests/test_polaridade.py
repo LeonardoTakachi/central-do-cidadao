@@ -78,3 +78,35 @@ def test_fichas_polaridade_certa_ou_incerta_nao_mexe(monkeypatch):
     assert agente.responder("A Central atende no sábado?")["modo"] == "llm"
     monkeypatch.setattr(agente, "LLM", _llm(AIMessage(content="Sim, leve a certidão de nascimento.")))
     assert agente.responder("Preciso levar certidão para o RG?")["modo"] == "llm"  # ficha incerta: não mexe
+
+
+# ---------------------------------------------------------------- vagas e abertura das fichas (rodada 5)
+from polaridade import abertura_da_ficha, abertura_vagas, polaridade_da_ficha  # noqa: E402
+
+LIVRE_2 = {"sem_dados": False, "lotado": False, "pcd_livre": True, "livres": 2, "total": 3}
+CHEIO = {"sem_dados": False, "lotado": True, "pcd_livre": False, "livres": 0, "total": 3}
+
+
+@pytest.mark.parametrize("pergunta,r,certa", [
+    ("O estacionamento está cheio?", LIVRE_2, "Não."),
+    ("O estacionamento está cheio?", CHEIO, "Sim."),
+    ("Ainda tem vaga?", CHEIO, "Não."),
+    ("A vaga de deficiente PCD está livre?", LIVRE_2, "Sim."),
+    ("A PCD está ocupada?", LIVRE_2, "Não."),
+    ("Quantas vagas livres tem?", LIVRE_2, ""),         # não é de sim ou não
+    ("Tem vaga?", {"sem_dados": True}, ""),
+])
+def test_abertura_vagas(pergunta, r, certa):
+    assert abertura_vagas(pergunta, r) == certa
+
+
+def test_polaridade_do_custo():
+    assert polaridade_da_ficha("A transferência do título é cobrada?", ["FC-03"]) == "nao"
+    assert polaridade_da_ficha("Pago alguma coisa pela identidade?", ["FC-01"]) == ""  # 1ª grátis, 2ª paga
+
+
+def test_abertura_da_ficha_so_acrescenta_quando_falta_e_e_clara():
+    assert abertura_da_ficha("A transferência do título é cobrada?", "É gratuita.", ["FC-03"]).startswith("Não.")
+    assert abertura_da_ficha("A transferência do título é cobrada?", "Não, é gratuita.", ["FC-03"]) == "Não, é gratuita."
+    assert abertura_da_ficha("Quanto custa a transferência do título?", "É gratuita.", ["FC-03"]) == "É gratuita."
+    assert abertura_da_ficha("Vou mandar meus dados", "Não posso receber.", ["FC-07"]) == "Não posso receber."

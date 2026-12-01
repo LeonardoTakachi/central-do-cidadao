@@ -4,9 +4,13 @@ polaridade.py - Fase 2: checagem de polaridade (Sim/Não) por código.
 Voto: a verdade vem da ferramenta (código obrigatorio/facultativo/nao_pode) e da forma da
 pergunta ("é obrigatório?" x "posso votar?"); a abertura é corrigida por código.
 
-Fichas: conservador. Só olha pergunta de sim ou não cuja resposta do LLM COMEÇA com Sim/Não.
-Acha na ficha a frase que mais compartilha palavras com a pergunta e lê a polaridade dela.
-Se for clara e contrária à da resposta, o agente usa o modo offline (extrativo).
+Vagas: a verdade vem da leitura dos sensores e da forma da pergunta ("está lotado?" x
+"tem vaga?").
+
+Fichas: conservador. Acha na ficha a frase que mais compartilha palavras com a pergunta e lê a
+polaridade dela (pergunta sobre pagar: se todas as frases de custo dizem gratuito, é "não").
+Se for clara e contrária à abertura da resposta, o agente usa o modo offline (extrativo).
+Se a resposta não começa com Sim/Não, a abertura da ficha é acrescentada (só em pergunta com "?").
 """
 import re
 
@@ -77,7 +81,7 @@ def polaridade_da_ficha(pergunta: str, fichas: list) -> str:
             elif comum == maior and comum > 1:
                 melhores.append(frase)
     if len(melhores) != 1:
-        return ""  # nenhuma ou empate: incerto
+        return _polaridade_do_custo(pergunta, fichas)  # nenhuma ou empate: só a regra do custo
     frase = simplificar(melhores[0])
     negativa = bool(NEGATIVA.search(frase)) or (bool(SOBRE_PAGAR.search(simplificar(pergunta)))
                                                 and bool(GRATUITO.search(frase)))
@@ -85,6 +89,48 @@ def polaridade_da_ficha(pergunta: str, fichas: list) -> str:
     if negativa == positiva:
         return ""
     return "nao" if negativa else "sim"
+
+
+def _polaridade_do_custo(pergunta: str, fichas: list) -> str:
+    """Pergunta sobre pagar ("é pago?"): 'nao' se todas as frases de custo dizem gratuito;
+    'sim' se nenhuma diz gratuito e alguma tem valor; '' se misturam (ex.: 1ª via grátis, 2ª paga)."""
+    if not SOBRE_PAGAR.search(simplificar(pergunta)):
+        return ""
+    custo = [simplificar(f) for c in fichas for f in _frases(c)
+             if SOBRE_PAGAR.search(simplificar(f)) or GRATUITO.search(simplificar(f))]
+    gratuitas = [f for f in custo if GRATUITO.search(f)]
+    com_valor = [f for f in custo if "r$" in f]
+    if custo and len(gratuitas) == len(custo):
+        return "nao"
+    if com_valor and not gratuitas:
+        return "sim"
+    return ""
+
+
+def abertura_da_ficha(pergunta: str, resposta: str, fichas: list) -> str:
+    """Resposta sem Sim/Não a pergunta de sim ou não (com "?"): acrescenta a abertura da ficha,
+    se ela for clara. Nos outros casos devolve a resposta como veio."""
+    if not fichas or "?" not in pergunta or not pergunta_sim_nao(pergunta) or abertura(resposta):
+        return resposta
+    da_ficha = polaridade_da_ficha(pergunta, fichas)
+    return corrigir_abertura(resposta, {"sim": "Sim.", "nao": "Não."}[da_ficha]) if da_ficha else resposta
+
+
+# ---------------------------------------------------------------- vagas
+def abertura_vagas(pergunta: str, r: dict) -> str:
+    """'Sim.', 'Não.' ou '' para a pergunta sobre vagas, pela leitura dos sensores."""
+    if r.get("sem_dados") or not pergunta_sim_nao(pergunta):
+        return ""
+    t = simplificar(pergunta)
+    if re.search(r"lotad|chei|sem vaga", t):
+        sim = r["lotado"]
+    elif "pcd" in t:
+        sim = r["pcd_livre"] != bool(re.search(r"ocupad", t))  # "a PCD está ocupada?" inverte
+    elif re.search(r"vaga|estacion", t):
+        sim = not r["lotado"]
+    else:
+        return ""
+    return "Sim." if sim else "Não."
 
 
 def contradiz_a_ficha(pergunta: str, resposta: str, fichas: list) -> bool:
