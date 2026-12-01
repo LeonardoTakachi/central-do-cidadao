@@ -61,9 +61,13 @@ PALAVRAS_COMUNS = set(normalizar(
 
 
 def _vocabulario() -> set:
+    from roteador import TERMOS  # Fase 2: palavras dos domínios com ferramenta (estacionamento, ônibus...)
     voc = set(PALAVRAS_COMUNS)
     for ficha in BASE.values():
         voc.update(normalizar(ficha["texto"]).split())
+    for termos in TERMOS.values():
+        for termo in termos:
+            voc.update(normalizar(termo).split())
     return {p for p in voc if len(p) >= 2}
 
 

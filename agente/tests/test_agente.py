@@ -215,3 +215,10 @@ def test_pre_teste_grava_as_respostas_em_csv(tmp_path, monkeypatch):
     assert len(linhas) == len(GOLDEN) and linhas[0]["rodada"] == "1"
     assert set(linhas[0]) == set(pre_teste.COLUNAS)
     assert all(l["resposta"] for l in linhas) and {l["passou"] for l in linhas} <= {"True", "False"}
+
+
+
+@pytest.mark.parametrize("texto", ["O estacionamento ficou cheio?", "Cadê o ônibus?", "Conta de luz alta",
+                                   "Procon atende?"])
+def test_palavras_dos_dominios_com_ferramenta_sao_validas(texto):
+    assert validar_entrada(texto) == (True, "")
