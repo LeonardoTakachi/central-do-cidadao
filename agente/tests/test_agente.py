@@ -203,3 +203,15 @@ def test_conferir_aceita_espacos_especiais_do_llm():
     # o gpt-oss escreve "10\u202fdias" e "R$\u00a055,00": para quem lê é igual
     assert conferir("Fica pronto em 10\u202fdias\u202fúteis.", TERMOS["5"]) == []
     assert conferir("R$\u202f49,00, em 3\u202fdias úteis. Balcão: R$\u00a055,00, 5 dias úteis.", TERMOS["13"]) == []
+
+
+def test_pre_teste_grava_as_respostas_em_csv(tmp_path, monkeypatch):
+    import ferramentas
+    import pre_teste
+    monkeypatch.setitem(ferramentas.FONTES, "vagas", ferramentas.FONTES["vagas"])  # restaura no fim
+    saida = tmp_path / "pre_teste.csv"
+    pre_teste.rodar(1, saida)  # modo offline: sem GROQ_API_KEY nos testes
+    linhas = list(csv.DictReader(open(saida, encoding="utf-8")))
+    assert len(linhas) == len(GOLDEN) and linhas[0]["rodada"] == "1"
+    assert set(linhas[0]) == set(pre_teste.COLUNAS)
+    assert all(l["resposta"] for l in linhas) and {l["passou"] for l in linhas} <= {"True", "False"}

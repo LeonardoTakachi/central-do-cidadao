@@ -1,10 +1,13 @@
 """
 pre_teste.py - pré-teste do agente antes de gastar cota com o juiz.
 
-Roda as 26 mensagens do golden no agente (sem juiz) e confere por código os termos
+Roda as mensagens do golden no agente (sem juiz) e confere por código os termos
 obrigatórios de cada pergunta, que ficam em termos_obrigatorios.csv (separado do golden;
 não muda a régua do juiz). Pega regressões baratas, como "Não." no início de um
 "quanto custa?" ou a exceção "roubo ou furto" que sumiu.
+
+Grava cada resposta em resultados/pre_teste.csv (uma linha por pergunta e rodada, gravada
+na hora), para analisar uma falha sem gerar a resposta de novo.
 
 Colunas de termos_obrigatorios.csv (comparação sem maiúsculas e sem acentos):
   comeca_com      primeira palavra da resposta (alternativas com |)
@@ -26,6 +29,8 @@ from pathlib import Path
 PASTA = Path(__file__).resolve().parent
 GOLDEN = PASTA / "golden.csv"
 TERMOS = PASTA / "termos_obrigatorios.csv"
+SAIDA = PASTA / "resultados" / "pre_teste.csv"
+COLUNAS = ["rodada", "id", "tipo", "passou", "falhas", "modo", "dominio", "plano_b", "erro_llm", "resposta"]
 
 
 def simplificar(texto: str) -> str:
@@ -77,11 +82,11 @@ def conferir(resposta: str, regra: dict) -> list[str]:
     return falhas
 
 
-def rodar(rodadas: int = 2) -> int:
-    from agente import LLM, responder
+def rodar(rodadas: int = 2, saida: Path = SAIDA) -> int:
+    import agente
     from ferramentas import usar_cenario_de_avaliacao
     usar_cenario_de_avaliacao()  # vagas: a mesma leitura fixa do juiz
-    if LLM is None:
+    if agente.LLM is None:
         print("Aviso: sem GROQ_API_KEY, o pré-teste roda no modo offline.")
     golden = list(csv.DictReader(open(GOLDEN, encoding="utf-8")))
     termos = ler_termos()
@@ -90,19 +95,28 @@ def rodar(rodadas: int = 2) -> int:
         raise SystemExit(f"Sem termos obrigatórios para: {', '.join(faltando)}")
     acertos = {l["id"]: 0 for l in golden}
     motivos = {l["id"]: [] for l in golden}
-    for n in range(1, rodadas + 1):
-        print(f"\nRodada {n}/{rodadas}")
-        for linha in golden:
-            out = responder(linha["mensagem"])
-            falhas = conferir(out["resposta"], termos[linha["id"]])
-            if out.get("erro_llm"):
-                falhas.append("LLM falhou, resposta do offline: " + out["erro_llm"][:120])
-            if falhas:
-                motivos[linha["id"]].append(f"rodada {n}: " + "; ".join(falhas))
-            else:
-                acertos[linha["id"]] += 1
-            print(f"  #{linha['id']:>2} {'ok   ' if not falhas else 'FALHA'} ({out['modo']})"
-                  + (f"  {'; '.join(falhas)}" if falhas else ""))
+    saida.parent.mkdir(exist_ok=True)
+    with open(saida, "w", encoding="utf-8", newline="") as arquivo:
+        gravador = csv.DictWriter(arquivo, fieldnames=COLUNAS)
+        gravador.writeheader()
+        for n in range(1, rodadas + 1):
+            print(f"\nRodada {n}/{rodadas}")
+            for linha in golden:
+                out = agente.responder(linha["mensagem"])
+                falhas = conferir(out["resposta"], termos[linha["id"]])
+                if out.get("erro_llm"):
+                    falhas.append("LLM falhou, resposta do offline: " + out["erro_llm"][:120])
+                if falhas:
+                    motivos[linha["id"]].append(f"rodada {n}: " + "; ".join(falhas))
+                else:
+                    acertos[linha["id"]] += 1
+                gravador.writerow({"rodada": n, "id": linha["id"], "tipo": linha["tipo"],
+                                   "passou": not falhas, "falhas": "; ".join(falhas), "modo": out["modo"],
+                                   "dominio": out.get("dominio", ""), "plano_b": out.get("plano_b", ""),
+                                   "erro_llm": out.get("erro_llm", "")[:300], "resposta": out["resposta"]})
+                arquivo.flush()  # grava na hora: se a cota acabar no meio, o que rodou fica salvo
+                print(f"  #{linha['id']:>2} {'ok   ' if not falhas else 'FALHA'} ({out['modo']})"
+                      + (f"  {'; '.join(falhas)}" if falhas else ""))
     print("\nResumo por pergunta (rodadas que passaram):")
     for i, a in acertos.items():
         if a < rodadas:
