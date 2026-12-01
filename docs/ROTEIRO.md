@@ -47,9 +47,11 @@ Objetivo: uma pergunta no totem chega ao agente, e ele usa o módulo certo (fich
 - [x] **Auditor por código (vindo do juiz de 30/11/2026).** → `agente/auditor.py`, nó `auditar` entre `gerar` e `revisar`; genérico (lê a linha da ficha usada), testado só com perguntas fora do golden. Depois do `gerar`, conferir contra a ficha e completar ou cair no offline, sem mais regras no prompt: passos que a ficha não traz (#19), valor sem o prazo da mesma linha (#13), exceção cortada (#3, "roubo ou furto") e horário omitido (#18). Usar `pre_teste.py` e `termos_obrigatorios.csv` para medir (incluir "sem agendamento" no #7).
 - [x] **Checagem de polaridade por código** no nó `revisar`: se a ficha diz "não" e a resposta começa com "Sim" (ou o contrário), corrigir ou cair no modo offline. Era uma melhoria anotada no trabalho.
 - [x] **Golden dataset ampliado.** Manter as 26 mensagens originais e acrescentar pelo menos 12 novas, 2 por domínio novo: energia, vagas, voto, consumidor, serviços e transporte. Incluir 1 injection e 1 dado pessoal entre as novas. Atualizar `juiz.py` para os novos tipos.
-- [ ] **Testes.** Roteamento das 38+ mensagens no modo offline, cada tool com entradas válidas e inválidas, e a API repassando `origem`.
+- [x] **Testes.** Roteamento das 38+ mensagens no modo offline, cada tool com entradas válidas e inválidas, e a API repassando `origem`. → `test_roteador.py` (39 do golden), `test_ferramentas.py`, `test_formatar.py`, `test_ferramenta_llm.py` e, na API, `origem` de todos os domínios e o "Feito quando" nos dois modos.
 
 **Feito quando:** "tem vaga PCD?", "meu voto é obrigatório com 17 anos?", "banho de 10 minutos, somos 3" e "caí num golpe do Pix" são respondidas pelo `/perguntar` com a tool certa, nos dois modos. O juiz, com chave, mantém pelo menos 23/26 nas originais.
+
+**Situação (01/12/2026):** feito. As 4 perguntas passam pelo `/perguntar` com a tool certa nos dois modos (`api/tests/test_api.py::test_feito_quando_fase2`). Juiz, rodada 5: originais 23/26 e novas 11/13 (meta da rodada: 23/26 e 10/13). Depois da rodada 5 entraram 3 correções (#9, #13, #33) e a rodada 6 parou na cota do Groq: refazer `pre_teste.py` e `juiz.py` antes da Fase 3. Detalhes em `agente/README.md`.
 
 ---
 

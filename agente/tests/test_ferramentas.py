@@ -119,3 +119,9 @@ def test_listar_servicos_ordena_pelo_numero_de_palavras():
 def test_listar_servicos_sem_termo_lista_todos_e_termo_sem_sentido_nao_acha():
     assert f.listar_servicos("")["total"] >= 8
     assert f.listar_servicos("castração")["total"] == 0
+
+
+@pytest.mark.parametrize("termo", ["   ", "de da do", "?!"])
+def test_listar_servicos_termo_sem_palavra_util_nao_quebra(termo):
+    r = f.listar_servicos(termo)
+    assert r["ok"] and isinstance(r["servicos"], list)

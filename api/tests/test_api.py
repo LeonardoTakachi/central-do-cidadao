@@ -258,3 +258,59 @@ def test_perguntar_nao_repassa_erro_do_llm(monkeypatch):
     corpo = c.post("/perguntar", json={"mensagem": "Quanto custa a segunda via do RG?"}).json()
     assert corpo["modo"] == "offline" and "38,00" in corpo["resposta"]
     assert "erro_llm" not in corpo and "plano_b" not in corpo and "RateLimit" not in str(corpo)
+
+
+# ---------------------------------------------------------------- Fase 2: origem e "Feito quando"
+@pytest.mark.parametrize("mensagem,origem", [
+    ("Quanto custa a segunda via do RG?", "fichas Aurora (fictício)"),
+    ("Caí num golpe do Pix", "gov.br/Procon (real)"),
+    ("banho de 10 minutos, somos 3", "simulação (premissas Enel SP)"),
+    ("tem vaga PCD?", "sensores"),
+    ("Meu voto é obrigatório com 17 anos?", "Constituição Federal (real) + fichas Aurora (fictício)"),
+    ("Tem serviço de vacinação?", "cadastro de serviços da Central (fictício)"),
+    ("Quantos ônibus a região Norte tem?", "simulação (dados hipotéticos do enunciado)"),
+    ("Quanto custa o passaporte?", "regras do assistente"),
+])
+def test_perguntar_repassa_origem_de_todos_os_dominios(mensagem, origem):
+    assert c.post("/perguntar", json={"mensagem": mensagem}).json()["origem"] == origem
+
+
+class LLMQueChamaAFerramenta:
+    """LLM falso: chama a ferramenta que recebeu (com os argumentos dados) e escreve uma frase."""
+
+    def __init__(self, args):
+        self.args, self.recebidas, self.passo = args, [], 0
+
+    def bind_tools(self, tools, **kw):
+        self.recebidas.append([t.__name__ for t in tools])
+        return self
+
+    def invoke(self, msgs):
+        from langchain_core.messages import AIMessage
+        self.passo += 1
+        if self.passo == 1:
+            return AIMessage(content="", tool_calls=[{"name": self.recebidas[0][0], "args": self.args, "id": "1"}])
+        return AIMessage(content="Veja o resultado da consulta.")
+
+
+FEITO_QUANDO = [  # (mensagem, ferramenta certa, argumentos do LLM, trecho do bloco, origem)
+    ("tem vaga PCD?", "consultar_vagas", {}, "Vaga PCD: livre.", "sensores"),
+    ("meu voto é obrigatório com 17 anos?", "situacao_voto", {"idade": 17}, "voto facultativo", "Constituição Federal (real)"),
+    ("banho de 10 minutos, somos 3", "simular_energia", {"minutos": 10, "pessoas": 3}, "kWh", "simulação (premissas Enel SP)"),
+    ("caí num golpe do Pix", "buscar_consumidor", {"pergunta": "golpe do Pix"}, "Fonte:", "gov.br/Procon (real)"),
+]
+
+
+@pytest.mark.parametrize("com_llm", [False, True], ids=["sem IA", "com IA"])
+@pytest.mark.parametrize("mensagem,ferramenta,args,trecho,origem", FEITO_QUANDO, ids=[f[1] for f in FEITO_QUANDO])
+def test_feito_quando_fase2(monkeypatch, com_llm, mensagem, ferramenta, args, trecho, origem):
+    import agente
+    c.post("/vagas", json={"ocupadas": [False, True, False]})  # vaga 3 (PCD) livre
+    llm = LLMQueChamaAFerramenta(args) if com_llm else None
+    monkeypatch.setattr(agente, "LLM", llm)
+    corpo = c.post("/perguntar", json={"mensagem": mensagem}).json()
+    assert corpo["modo"] == ("llm" if com_llm else "regras")
+    assert corpo["origem"].startswith(origem) and trecho in corpo["resposta"]
+    if com_llm:
+        assert llm.recebidas[0] == [ferramenta]  # o roteador entregou só a ferramenta certa
+        assert corpo["resposta"].split("\n\n")[0].endswith("Veja o resultado da consulta.")
