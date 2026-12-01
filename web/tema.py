@@ -40,6 +40,9 @@ html, body, [class*="st-"], .stApp, button, input, textarea, select {{
   font-family: 'Atkinson Hyperlegible', system-ui, sans-serif !important;
 }}
 .stApp {{ background: {c['fundo']}; color: {c['texto']}; }}
+/* ícones do Streamlit voltam para a fonte de ícones (a regra acima a trocaria) */
+[data-testid="stIconMaterial"], span[translate="no"], .material-symbols-rounded {{
+  font-family: 'Material Symbols Rounded' !important; }}
 .stApp p, .stApp li, .stApp label {{ font-size: {base_px}px; }}
 #MainMenu, footer, header[data-testid="stHeader"], [data-testid="stToolbar"],
 [data-testid="stDecoration"] {{ display: none !important; }}
@@ -91,8 +94,8 @@ label:has(input:focus-visible) {{ outline: 3px solid {c['laranja']} !important; 
 [data-testid="stButtonGroup"] button p {{ white-space: nowrap; overflow: visible; text-overflow: clip; }}
 [data-testid="stButtonGroup"] button {{ min-height: 52px; min-width: 44px; flex: 1 0 auto; padding: 0 10px;
   font-size: {base_px}px; font-weight: 700; }}
-[data-testid="stButtonGroup"] button[aria-checked="true"] {{ background: {c['azul']}; color: #FFFFFF;
-  border-color: {c['azul']}; }}
+[data-testid="stButtonGroup"] button[aria-checked="true"] {{ background: {c['azul']} !important;
+  color: #FFFFFF !important; border-color: {c['azul']} !important; }}
 [data-testid="stButtonGroup"] button[aria-checked="true"] p {{ color: #FFFFFF; }}
 
 /* menu lateral de temas (st.radio estilizado como na demo): cada opção é um cartão */
@@ -169,6 +172,7 @@ label:has(input:focus-visible) {{ outline: 3px solid {c['laranja']} !important; 
 .cc-tabela {{ width: 100%; border-collapse: collapse; font-size: 15px; }}
 .cc-tabela th {{ text-align: left; color: {c['suave']}; padding: 8px 6px; border-bottom: 1px solid {c['borda']}; }}
 .cc-tabela td {{ padding: 9px 6px; border-bottom: 1px solid #EEF1F5; }}
+.cc-tabela td.num {{ white-space: nowrap; }}
 @media (max-width: 900px) {{
   .cc-topo .nome {{ font-size: 20px; }}
   .cc-destaque .valor {{ font-size: 34px; }}

@@ -118,3 +118,7 @@ def enviar_leitura_vagas(ocupadas: list[bool]) -> dict:
     token = os.environ.get("VAGAS_TOKEN")
     return _pedir("POST", "/vagas", json={"ocupadas": ocupadas},
                   headers={"X-Token": token} if token else None)
+
+
+def placar_agente() -> dict:
+    return _pedir("GET", "/indicadores/agente")

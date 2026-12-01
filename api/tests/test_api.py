@@ -385,3 +385,18 @@ def test_catalogo_ausente_ou_invalido_nao_muda_nada(tmp_path, conteudo):
     antes = c.get("/servicos/exportar").json()
     assert rota_servicos.carregar_catalogo(arquivo) is False
     assert c.get("/servicos/exportar").json() == antes
+
+
+def test_indicadores_agente_le_o_placar_do_juiz(tmp_path, monkeypatch):
+    from rotas import indicadores as rota_indicadores
+    (tmp_path / "resultados").mkdir()
+    (tmp_path / "golden.csv").write_text("id\n1\n2\n27\n", encoding="utf-8")
+    arquivo = tmp_path / "resultados" / "julgamento.csv"
+    monkeypatch.setattr(rota_indicadores, "ARQUIVO_JUIZ", arquivo)
+    assert c.get("/indicadores/agente").json()["disponivel"] is False
+    arquivo.write_text("id,veredito\n1,correto\n2,incorreto\n27,correto\n", encoding="utf-8")
+    r = c.get("/indicadores/agente").json()
+    assert (r["corretos"], r["total"]) == (2, 3) and r["originais"] == {"corretos": 1, "total": 2}
+    assert r["novas"] == {"corretos": 1, "total": 1}
+    arquivo.write_text("id,veredito\n1,correto\n", encoding="utf-8")  # rodada pela metade
+    assert c.get("/indicadores/agente").json()["disponivel"] is False

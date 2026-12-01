@@ -76,3 +76,23 @@ def modelos():
         "logistica": {"coef": {k: round(v, 4) for k, v in log["coef"].items()},
                       "acuracia": round(log["acuracia"], 3), "matriz": log["matriz"].tolist()},
     }
+
+
+ARQUIVO_JUIZ = modulos.RAIZ / "agente" / "resultados" / "julgamento.csv"
+
+
+@router.get("/agente")
+def agente():
+    """Placar da última rodada do juiz LLM sobre o golden dataset (agente/resultados/julgamento.csv)."""
+    if not ARQUIVO_JUIZ.exists():
+        return {"disponivel": False, "mensagem": "Ainda não há rodada do juiz."}
+    df = pd.read_csv(ARQUIVO_JUIZ, dtype={"id": int})
+    golden = pd.read_csv(ARQUIVO_JUIZ.parents[1] / "golden.csv")
+    if len(df) < len(golden):  # o juiz grava caso a caso: arquivo parcial = rodada em andamento
+        return {"disponivel": False, "mensagem": "A rodada do juiz está em andamento."}
+    certo = df["veredito"] == "correto"
+    originais = df["id"] <= 26
+    return {"disponivel": True, "corretos": int(certo.sum()), "total": int(len(df)),
+            "originais": {"corretos": int((certo & originais).sum()), "total": int(originais.sum())},
+            "novas": {"corretos": int((certo & ~originais).sum()), "total": int((~originais).sum())},
+            "fonte": "Juiz LLM (openai/gpt-oss-20b) sobre o golden dataset"}
